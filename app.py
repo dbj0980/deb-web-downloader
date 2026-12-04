@@ -29,39 +29,83 @@ def manifest():
 def sw():
     return Response("self.addEventListener('fetch', function(e) {});", mimetype='application/javascript')
 
-def expand_tiktok_url(url):
-    try:
-        headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/122.0.0.0 Safari/537.36'}
-        r = requests.get(url, allow_redirects=True, timeout=10, headers=headers)
-        return r.url.split('?')[0]
-    except Exception:
-        return url
-
-def fix_tikwm_link(link):
-    if not link:
+def fix_url(u):
+    if not u:
         return ""
-    return f"https://www.tikwm.com{link}" if link.startswith("/") else link
+    return f"https://www.tikwm.com{u}" if u.startswith("/") else u
 
-def fetch_tiktok(raw_url):
-    full_url = expand_tiktok_url(raw_url)
-    for test_url in [full_url, raw_url]:
+# VPN ছাড়াই আমেরিকান সার্ভার থেকে TikTok Trending / Search আনা
+@app.route('/tiktok_explore', methods=['POST'])
+def tiktok_explore():
+    data = request.json or {}
+    if data.get('password') != 'DEBJIT@':
+        return jsonify({'error': 'Unauthorized'}), 403
+
+    query = data.get('query', '').strip()
+    try:
+        if query:
+            res = requests.get("https://www.tikwm.com/api/feed/search", params={"keywords": query, "count": 12}, timeout=12).json()
+            videos = res.get("data", {}).get("videos", [])
+        else:
+            res = requests.get("https://www.tikwm.com/api/feed/list", params={"region": "US", "count": 12}, timeout=12).json()
+            videos = res.get("data", [])
+
+        results = []
+        for v in videos:
+            play_url = fix_url(v.get("hdplay") or v.get("play"))
+            if play_url:
+                results.append({
+                    'title': v.get("title") or "TikTok Video",
+                    'author': v.get("author", {}).get("nickname", "Creator"),
+                    'cover': fix_url(v.get("cover")),
+                    'play': play_url,
+                    'music': fix_url(v.get("music"))
+                })
+        return jsonify({'videos': results})
+    except Exception:
+        return jsonify({'error': 'TikTok ফীড লোড করা যাচ্ছে না, আবার চেষ্টা করুন।'}), 500
+
+# আপনার ফোনে যাতে VPN ছাড়াই ভিডিও চলে তার জন্য সার্ভার স্ট্রিম প্রক্সি
+@app.route('/proxy_stream')
+def proxy_stream():
+    video_url = request.args.get('url')
+    if not video_url:
+        return "", 400
+    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36'}
+    range_header = request.headers.get('Range')
+    if range_header:
+        headers['Range'] = range_header
+    req = requests.get(video_url, headers=headers, stream=True)
+    resp_headers = {'Content-Type': req.headers.get('Content-Type', 'video/mp4'), 'Accept-Ranges': 'bytes'}
+    if 'Content-Length' in req.headers:
+        resp_headers['Content-Length'] = req.headers['Content-Length']
+    if 'Content-Range' in req.headers:
+        resp_headers['Content-Range'] = req.headers['Content-Range']
+    return Response(req.iter_content(chunk_size=524288), status=req.status_code, headers=resp_headers)
+
+def fetch_via_cobalt(url):
+    cobalt_instances = ["https://api.cobalt.tools/", "https://cobalt-api.kwiatekmiki.com/", "https://cobalt.api.timelessnesses.me/"]
+    headers = {"Accept": "application/json", "Content-Type": "application/json", "User-Agent": "Mozilla/5.0 Chrome/124.0.0.0 Safari/537.36"}
+    formats, title = [], "Debjit_HD_Media"
+    for api_url in cobalt_instances:
         try:
-            res = requests.get("https://www.tikwm.com/api/", params={"url": test_url, "hd": 1}, timeout=12).json()
-            if res.get("code") == 0 and res.get("data"):
-                d = res["data"]
-                formats = []
-                if d.get("hdplay"):
-                    formats.append({'type': 'mp4', 'label': '1080p Full HD (No Watermark)', 'size': 'HD MP4', 'url': fix_tikwm_link(d["hdplay"])})
-                if d.get("play"):
-                    formats.append({'type': 'mp4', 'label': '720p HD (No Watermark)', 'size': 'Standard MP4', 'url': fix_tikwm_link(d["play"])})
-                if d.get("music"):
-                    formats.append({'type': 'mp3', 'label': 'MP3 Audio', 'size': 'Original Audio', 'url': fix_tikwm_link(d["music"])})
-                if formats:
-                    return {
-                        'title': d.get("title") or "TikTok_HD_Video",
-                        'thumbnail': fix_tikwm_link(d.get("cover", "")),
-                        'formats': formats
-                    }
+            for q in ["1080", "720", "480", "360"]:
+                res = requests.post(api_url, json={"url": url, "videoQuality": q, "filenameStyle": "basic"}, headers=headers, timeout=8)
+                if res.status_code == 200:
+                    data = res.json()
+                    if data.get("url") and data.get("status") in ["tunnel", "redirect", "stream"]:
+                        if data.get("filename"):
+                            title = data["filename"].rsplit('.', 1)[0]
+                        lbl = f"{q}p HD" if int(q) >= 720 else f"{q}p MP4"
+                        if not any(f['label'] == lbl for f in formats):
+                            formats.append({'type': 'mp4', 'label': lbl, 'size': 'HD Video', 'url': data["url"]})
+                        if "youtu" not in url:
+                            break
+            aud_res = requests.post(api_url, json={"url": url, "downloadMode": "audio", "audioFormat": "mp3"}, headers=headers, timeout=8)
+            if aud_res.status_code == 200 and aud_res.json().get("url"):
+                formats.append({'type': 'mp3', 'label': 'MP3 Audio', 'size': 'High Quality', 'url': aud_res.json()["url"]})
+            if formats:
+                return {'title': title, 'thumbnail': '', 'formats': formats}
         except Exception:
             continue
     return None
@@ -74,23 +118,16 @@ def get_formats():
         return jsonify({'error': '⚠️ সঠিক লিঙ্ক দিন!'}), 400
     url = match.group(0)
 
-    if "tiktok.com" in url:
-        tt_data = fetch_tiktok(url)
-        if tt_data:
-            return jsonify(tt_data)
-        return jsonify({'error': '⚠️ TikTok ভিডিওটি প্রাইভেট বা রিজিওন-লকড হতে পারে। অন্য পাবলিক লিঙ্ক দিন।'}), 400
+    cobalt_data = fetch_via_cobalt(url)
+    if cobalt_data:
+        return jsonify(cobalt_data)
 
-    ydl_opts = {
-        'quiet': True,
-        'no_warnings': True,
-        'extractor_args': {'youtube': {'player_client': ['android', 'ios', 'web']}}
-    }
+    ydl_opts = {'quiet': True, 'no_warnings': True, 'extractor_args': {'youtube': {'player_client': ['tv_embedded', 'android_vr', 'ios', 'web']}}}
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
             formats_list, seen = [], set()
             all_formats = sorted(info.get('formats', []), key=lambda x: x.get('height') or 0, reverse=True)
-
             for f in all_formats:
                 h, f_url = f.get('height'), f.get('url')
                 if f.get('vcodec') != 'none' and f.get('acodec') != 'none' and f_url and h:
@@ -99,38 +136,26 @@ def get_formats():
                         seen.add(lbl)
                         sz = f.get('filesize') or f.get('filesize_approx')
                         formats_list.append({'type': 'mp4', 'label': lbl, 'size': f"{round(sz/1048576, 1)} MB" if sz else "With Audio", 'url': f_url})
-
-            for f in all_formats:
-                h, f_url = f.get('height'), f.get('url')
-                if f.get('vcodec') != 'none' and f_url and h in [1080, 720, 480, 360] and f.get('ext') == 'mp4':
-                    lbl = f"{h}p HD" if h >= 720 else f"{h}p MP4"
-                    if lbl not in seen:
-                        seen.add(lbl)
-                        sz = f.get('filesize') or f.get('filesize_approx')
-                        formats_list.append({'type': 'mp4', 'label': lbl, 'size': f"{round(sz/1048576, 1)} MB" if sz else "HD Video", 'url': f_url})
-
             if not formats_list and info.get('url'):
                 formats_list.append({'type': 'mp4', 'label': 'Best Quality HD MP4', 'size': 'Original HD', 'url': info.get('url')})
-
             for f in all_formats:
                 if f.get('vcodec') == 'none' and f.get('acodec') != 'none' and f.get('url'):
                     sz = f.get('filesize') or f.get('filesize_approx')
                     formats_list.append({'type': 'mp3', 'label': 'MP3 Audio', 'size': f"{round(sz/1048576, 1)} MB" if sz else "High Quality", 'url': f.get('url')})
                     break
-
             return jsonify({'title': info.get('title', 'Debjit_Media'), 'thumbnail': info.get('thumbnail', ''), 'formats': formats_list})
-    except Exception as e:
-        return jsonify({'error': f'⚠️ সমস্যা: {str(e)[:90]}'}), 500
+    except Exception:
+        return jsonify({'error': '⚠️ এই ভিডিওটি প্রাইভেট বা সাময়িকভাবে ব্লক করা আছে। অন্য পাবলিক লিঙ্ক দিয়ে দেখুন।'}), 500
 
 @app.route('/download')
 def download():
     media_url = request.args.get('url')
     ext = "mp3" if request.args.get('type') == "mp3" else "mp4"
     title = "".join([c for c in request.args.get('title', 'debjit_media') if c.isalnum() or c in (' ', '-', '_')]).rstrip() or "debjit_media"
-    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/122.0.0.0 Safari/537.36'}
+    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36'}
     req = requests.get(media_url, headers=headers, stream=True)
     return Response(req.iter_content(chunk_size=1048576), content_type="audio/mpeg" if ext == "mp3" else "video/mp4", headers={'Content-Disposition': f'attachment; filename="{title}.{ext}"'})
 
 if __name__ == '__main__':
     app.run(debug=False, host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
-                      
+  
