@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deb Web Downloader</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(30, 41, 59, 0.9);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 550px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+        h1 {
+            margin-bottom: 10px;
+            color: #38bdf8;
+            font-size: 26px;
+            letter-spacing: 0.5px;
+        }
+        p {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+        input:focus {
+            border-color: #38bdf8;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #0284c7;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: #0369a1;
+        }
+        #loader {
+            display: none;
+            color: #38bdf8;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        #result {
+            display: none;
+            margin-top: 20px;
+        }
+        video {
+            width: 100%;
+            border-radius: 12px;
+            background: #000;
+            margin-top: 10px;
+        }
+        .download-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 25px;
+            background: #10b981;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .download-btn:hover {
+            background: #059669;
+        }
+        .error {
+            color: #f87171;
+            margin-top: 10px;
+        }
+        .footer {
+            margin-top: 25px;
+            font-size: 12px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚡ Deb Web Downloader</h1>
+    <p>YouTube, Instagram বা Facebook-এর ভিডিও লিঙ্ক নিচে পেস্ট করুন</p>
+    
+    <div class="input-group">
+        <input type="text" id="videoUrl" placeholder="এখানে ভিডিও লিঙ্ক পেস্ট করুন...">
+        <button onclick="fetchVideo()">চালান</button>
+    </div>
+
+    <div id="loader">⏳ ভিডিও লোড হচ্ছে, একটু অপেক্ষা করুন...</div>
+    <div id="errorMsg" class="error"></div>
+
+    <div id="result">
+        <h3 id="videoTitle" style="font-size: 16px; color: #e2e8f0;"></h3>
+        <video id="videoPlayer" controls autoplay></video>
+        <br>
+        <a id="downloadLink" class="download-btn" href="#" target="_blank" download>⬇️ ভিডিও ডাউনলোড করুন</a>
+    </div>
+
+    <div class="footer">Powered by Debjit Biswas</div>
+</div>
+
+<script>
+    async function fetchVideo() {
+        const url = document.getElementById('videoUrl').value.trim();
+        const loader = document.getElementById('loader');
+        const result = document.getElementById('result');
+        const errorMsg = document.getElementById('errorMsg');
+
+        if (!url) {
+            errorMsg.innerText = "আগে একটি লিঙ্ক পেস্ট করুন স্যার!";
+            return;
+        }
+
+        errorMsg.innerText = "";
+        result.style.display = "none";
+        loader.style.display = "block";
+
+        try {
+            const response = await fetch('/get_video', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: url })
+            });
+
+            const data = await response.json();
+            loader.style.display = "none";
+
+            if (data.error) {
+                errorMsg.innerText = data.error;
+            } else {
+                document.getElementById('videoTitle').innerText = data.title;
+                const player = document.getElementById('videoPlayer');
+                player.src = data.video_url;
+                document.getElementById('downloadLink').href = data.video_url;
+                result.style.display = "block";
+            }
+        } catch (err) {
+            loader.style.display = "none";
+            errorMsg.innerText = "সার্ভারের সাথে সংযোগ করা যাচ্ছে না!";
+        }
+    }
+</script>
+
+</body>
+</html>
