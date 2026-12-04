@@ -1,10 +1,40 @@
 from flask import Flask, render_template, request, jsonify, Response
+from datetime import datetime
 import yt_dlp
 import requests
 import re
 import os
 
 app = Flask(__name__)
+
+ADMIN_PASS = "8617809014"
+
+# সার্ভার মেমোরিতে লাইভ কনফিগারেশন ও ইউজার অ্যাক্টিভিটি লগ
+SITE_CONFIG = {
+    "app_title": "⚡ Deb Web Downloader",
+    "badge_text": "👑 WITH TIKTOK PRIME",
+    "subtitle": "TikTok, YouTube, Instagram ও Facebook ভিডিও ডাউনলোডার",
+    "notice": "",
+    "tt_pass": "DEBJIT@",
+    "tt_enabled": True,
+    "maintenance": False
+}
+
+ACTIVITY_LOGS = []
+
+def add_log(action, detail=""):
+    ip = request.headers.get('X-Forwarded-For', request.remote_addr or 'Unknown').split(',')[0].strip()
+    ua = request.headers.get('User-Agent', '')
+    device = "Mobile" if "Mobile" in ua or "Android" in ua or "iPhone" in ua else "PC"
+    ACTIVITY_LOGS.insert(0, {
+        "time": datetime.now().strftime("%d %b, %I:%M %p"),
+        "ip": ip,
+        "device": device,
+        "action": action,
+        "detail": detail[:90]
+    })
+    if len(ACTIVITY_LOGS) > 100:
+        ACTIVITY_LOGS.pop()
 
 MANIFEST_JSON = """{
   "name": "Deb Web Downloader",
@@ -19,7 +49,8 @@ MANIFEST_JSON = """{
 
 @app.route('/')
 def home():
-    return render_template('index.html')
+    add_log("Page Visit", "Opened Website")
+    return render_template('index.html', cfg=SITE_CONFIG)
 
 @app.route('/manifest.json')
 def manifest():
@@ -29,43 +60,70 @@ def manifest():
 def sw():
     return Response("self.addEventListener('fetch', function(e) {});", mimetype='application/javascript')
 
-def fix_url(u):
-    if not u:
-        return ""
-    return f"https://www.tikwm.com{u}" if u.startswith("/") else u
+# লাইভ কনফিগারেশন চেক API
+@app.route('/api/config')
+def get_config():
+    return jsonify({
+        "app_title": SITE_CONFIG["app_title"],
+        "badge_text": SITE_CONFIG["badge_text"],
+        "subtitle": SITE_CONFIG["subtitle"],
+        "notice": SITE_CONFIG["notice"],
+        "tt_enabled": SITE_CONFIG["tt_enabled"],
+        "maintenance": SITE_CONFIG["maintenance"]
+    })
 
-# VPN ছাড়াই আমেরিকান সার্ভার থেকে TikTok Trending / Search আনা
-@app.route('/tiktok_explore', methods=['POST'])
-def tiktok_explore():
+# TikTok পাসওয়ার্ড যাচাই
+@app.route('/api/verify_tt', methods=['POST'])
+def verify_tt():
+    pw = (request.json or {}).get('password', '').strip()
+    if not SITE_CONFIG["tt_enabled"]:
+        return jsonify({"ok": False, "error": "TikTok Prime সাময়িকভাবে বন্ধ আছে!"})
+    if pw == SITE_CONFIG["tt_pass"]:
+        add_log("TikTok Unlocked", "Accessed TikTok Prime")
+        return jsonify({"ok": True})
+    add_log("Failed TikTok Login", f"Tried: {pw}")
+    return jsonify({"ok": False, "error": "❌ ভুল পাসওয়ার্ড!"})
+
+# অ্যাডমিন লগইন ও সব তথ্য দেখা
+@app.route('/api/admin/data', methods=['POST'])
+def admin_data():
+    pw = (request.json or {}).get('password', '').strip()
+    if pw != ADMIN_PASS:
+        return jsonify({"ok": False, "error": "❌ ভুল অ্যাডমিন পাসওয়ার্ড!"}), 403
+    return jsonify({"ok": True, "config": SITE_CONFIG, "logs": ACTIVITY_LOGS})
+
+# অ্যাডমিন সেটিংস আপডেট করা
+@app.route('/api/admin/update', methods=['POST'])
+def admin_update():
     data = request.json or {}
-    if data.get('password') != 'DEBJIT@':
-        return jsonify({'error': 'Unauthorized'}), 403
+    if data.get('password') != ADMIN_PASS:
+        return jsonify({"ok": False, "error": "Unauthorized"}), 403
+    new_cfg = data.get('config', {})
+    for k in ["app_title", "badge_text", "subtitle", "notice", "tt_pass"]:
+        if k in new_cfg and str(new_cfg[k]).strip() != "" or k == "notice":
+            SITE_CONFIG[k] = str(new_cfg.get(k, "")).strip()
+    if "tt_enabled" in new_cfg:
+        SITE_CONFIG["tt_enabled"] = bool(new_cfg["tt_enabled"])
+    if "maintenance" in new_cfg:
+        SITE_CONFIG["maintenance"] = bool(new_cfg["maintenance"])
+    add_log("Admin Update", "Updated site settings")
+    return jsonify({"ok": True, "config": SITE_CONFIG})
 
-    query = data.get('query', '').strip()
-    try:
-        if query:
-            res = requests.get("https://www.tikwm.com/api/feed/search", params={"keywords": query, "count": 12}, timeout=12).json()
-            videos = res.get("data", {}).get("videos", [])
-        else:
-            res = requests.get("https://www.tikwm.com/api/feed/list", params={"region": "US", "count": 12}, timeout=12).json()
-            videos = res.get("data", [])
+# অ্যাডমিন লগ ক্লিয়ার করা
+@app.route('/api/admin/clear_logs', methods=['POST'])
+def clear_logs():
+    if (request.json or {}).get('password') != ADMIN_PASS:
+        return jsonify({"ok": False}), 403
+    ACTIVITY_LOGS.clear()
+    return jsonify({"ok": True})
 
-        results = []
-        for v in videos:
-            play_url = fix_url(v.get("hdplay") or v.get("play"))
-            if play_url:
-                results.append({
-                    'title': v.get("title") or "TikTok Video",
-                    'author': v.get("author", {}).get("nickname", "Creator"),
-                    'cover': fix_url(v.get("cover")),
-                    'play': play_url,
-                    'music': fix_url(v.get("music"))
-                })
-        return jsonify({'videos': results})
-    except Exception:
-        return jsonify({'error': 'TikTok ফীড লোড করা যাচ্ছে না, আবার চেষ্টা করুন।'}), 500
+# ব্রাউজার থেকে TikTok সার্চ/ডাউনলোড লগ সেভ করার রুট
+@app.route('/api/log_event', methods=['POST'])
+def log_event():
+    d = request.json or {}
+    add_log(d.get("action", "Activity"), d.get("detail", ""))
+    return jsonify({"ok": True})
 
-# আপনার ফোনে যাতে VPN ছাড়াই ভিডিও চলে তার জন্য সার্ভার স্ট্রিম প্রক্সি
 @app.route('/proxy_stream')
 def proxy_stream():
     video_url = request.args.get('url')
@@ -112,11 +170,14 @@ def fetch_via_cobalt(url):
 
 @app.route('/get_formats', methods=['POST'])
 def get_formats():
+    if SITE_CONFIG["maintenance"]:
+        return jsonify({'error': '⚠️ ওয়েবসাইটটি এখন রক্ষণাবেক্ষণের জন্য সাময়িকভাবে বন্ধ আছে।'}), 503
     raw_text = (request.json or {}).get('url', '').strip()
     match = re.search(r'https?://[^\s]+', raw_text)
     if not match:
         return jsonify({'error': '⚠️ সঠিক লিঙ্ক দিন!'}), 400
     url = match.group(0)
+    add_log("Link Checked", url)
 
     cobalt_data = fetch_via_cobalt(url)
     if cobalt_data:
@@ -151,7 +212,9 @@ def get_formats():
 def download():
     media_url = request.args.get('url')
     ext = "mp3" if request.args.get('type') == "mp3" else "mp4"
-    title = "".join([c for c in request.args.get('title', 'debjit_media') if c.isalnum() or c in (' ', '-', '_')]).rstrip() or "debjit_media"
+    raw_title = request.args.get('title', 'debjit_media')
+    add_log(f"Downloaded ({ext.upper()})", raw_title)
+    title = "".join([c for c in raw_title if c.isalnum() or c in (' ', '-', '_')]).rstrip() or "debjit_media"
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36'}
     req = requests.get(media_url, headers=headers, stream=True)
     return Response(req.iter_content(chunk_size=1048576), content_type="audio/mpeg" if ext == "mp3" else "video/mp4", headers={'Content-Disposition': f'attachment; filename="{title}.{ext}"'})
