@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify, Response
 from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor
 import yt_dlp
 import requests
 import re
@@ -75,30 +76,30 @@ def verify_tt():
     add_log("Failed TikTok Login", f"Tried: {pw}")
     return jsonify({"ok": False, "error": "❌ ভুল পাসওয়ার্ড!"})
 
-def resolve_tiktok_links(links, fallback_title):
-    results = []
-    for link in links:
-        try:
-            vr = requests.get("https://www.tikwm.com/api/", params={"url": link, "hd": 1}, timeout=5).json()
-            if vr.get("code") == 0 and vr.get("data"):
-                d = vr["data"]
-                sd = fix_url(d.get("play"))
-                if sd:
-                    results.append({
-                        "title": d.get("title") or fallback_title,
-                        "author": (d.get("author") or {}).get("nickname", "Creator"),
-                        "cover": fix_url(d.get("cover")),
-                        "play": sd,
-                        "hdplay": fix_url(d.get("hdplay") or sd),
-                        "music": fix_url(d.get("music"))
-                    })
-            if len(results) >= 10:
-                break
-        except Exception:
-            continue
-    return results
+def resolve_single_link(link, fallback_title):
+    try:
+        vr = requests.get("https://www.tikwm.com/api/", params={"url": link, "hd": 1}, timeout=6).json()
+        if vr.get("code") == 0 and vr.get("data"):
+            d = vr["data"]
+            sd = fix_url(d.get("play"))
+            if sd:
+                return {
+                    "title": d.get("title") or fallback_title,
+                    "author": (d.get("author") or {}).get("nickname", "Creator"),
+                    "cover": fix_url(d.get("cover")),
+                    "play": sd,
+                    "hdplay": fix_url(d.get("hdplay") or sd),
+                    "music": fix_url(d.get("music"))
+                }
+    except Exception:
+        pass
+    return None
 
-# ৪-স্তরের শক্তিশালী TikTok সার্চ ইঞ্জিন (Bing + Yahoo + TikWM + yt-dlp)
+def resolve_many_links(links, fallback_title):
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        res = list(ex.map(lambda l: resolve_single_link(l, fallback_title), links[:10]))
+    return [r for r in res if r]
+
 @app.route('/api/tt_feed', methods=['POST'])
 def tt_feed():
     q = (request.json or {}).get('query', '').strip()
@@ -111,7 +112,7 @@ def tt_feed():
     }
     out = []
 
-    # স্তর ১: TikWM API
+    # ইঞ্জিন ১: TikWM API
     try:
         api_url = "https://www.tikwm.com/api/feed/search" if q else "https://www.tikwm.com/api/feed/list"
         params = {"keywords": q, "count": 16, "cursor": 0} if q else {"region": "US", "count": 16}
@@ -131,44 +132,33 @@ def tt_feed():
     except Exception:
         pass
 
-    # স্তর ২: Bing সার্চ থেকে আসল TikTok ভিডিও লিঙ্ক খুঁজে বের করা (Cloud IP-তে ব্লক হয় না)
+    # ইঞ্জিন ২: Bing Search Scraper
     if not out:
         try:
-            bing_url = f"https://www.bing.com/search?q=site:tiktok.com/@+{requests.utils.quote(search_term)}"
-            html = requests.get(bing_url, headers=headers, timeout=7).text
-            links = list(dict.fromkeys(re.findall(r'https://www\.tiktok\.com/@[^/"&?]+/video/\d+', html)))[:12]
+            html = requests.get(f"https://www.bing.com/search?q=site:tiktok.com/@+{requests.utils.quote(search_term)}", headers=headers, timeout=7).text
+            links = list(dict.fromkeys(re.findall(r'https://www\.tiktok\.com/@[^/"&?]+/video/\d+', html)))
             if links:
-                out = resolve_tiktok_links(links, search_term)
+                out = resolve_many_links(links, search_term)
         except Exception:
             pass
 
-    # স্তর ৩: Yahoo সার্চ থেকে TikTok ভিডিও লিঙ্ক খুঁজে বের করা
+    # ইঞ্জিন ৩: Brave Search Scraper
     if not out:
         try:
-            yahoo_url = f"https://search.yahoo.com/search?p=site:tiktok.com/@+{requests.utils.quote(search_term)}"
-            html = requests.get(yahoo_url, headers=headers, timeout=7).text
-            links = list(dict.fromkeys(re.findall(r'https://www\.tiktok\.com/@[^/"&?]+/video/\d+', html)))[:12]
+            html = requests.get(f"https://search.brave.com/search?q=site%3Atiktok.com+{requests.utils.quote(search_term)}", headers=headers, timeout=7).text
+            links = list(dict.fromkeys(re.findall(r'https://www\.tiktok\.com/@[^/"&?]+/video/\d+', html)))
             if links:
-                out = resolve_tiktok_links(links, search_term)
+                out = resolve_many_links(links, search_term)
         except Exception:
             pass
 
-    # স্তর ৪: yt-dlp সার্চ ব্যাকআপ
+    # ইঞ্জিন ৪: Yahoo Search Scraper
     if not out:
         try:
-            ydl_opts = {'quiet': True, 'no_warnings': True}
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(f"tiktoksearch8:{search_term}", download=False)
-                for e in (info.get('entries') or []):
-                    if e and e.get('url'):
-                        out.append({
-                            "title": e.get('title') or search_term,
-                            "author": e.get('uploader') or "Creator",
-                            "cover": e.get('thumbnail') or "",
-                            "play": e.get('url'),
-                            "hdplay": e.get('url'),
-                            "music": e.get('url')
-                        })
+            html = requests.get(f"https://search.yahoo.com/search?p=site:tiktok.com/@+{requests.utils.quote(search_term)}", headers=headers, timeout=7).text
+            links = list(dict.fromkeys(re.findall(r'https://www\.tiktok\.com/@[^/"&?]+/video/\d+', html)))
+            if links:
+                out = resolve_many_links(links, search_term)
         except Exception:
             pass
 
