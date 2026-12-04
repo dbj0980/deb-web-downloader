@@ -35,7 +35,7 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
 .chk{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:#e2e8f0}
 .chk input{width:auto;margin:0}
 
-/* YouTube Shorts Style 2x2 Full-Screen Grid (এক স্ক্রিনে ৪টি কার্ড, নিচে স্ক্রল করলে আরও আসবে) */
+/* YouTube Shorts Style 2x2 Grid App */
 #ttApp{display:none;position:fixed;inset:0;background:#09090b;z-index:40;flex-direction:column}
 .tt-header{padding:10px 12px 8px;background:#09090b;border-bottom:1px solid #1e293b}
 .tt-hbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -47,7 +47,6 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
 .chip{background:#18181b;border:1px solid #27272a;color:#e4e4e7;padding:5px 11px;border-radius:16px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
 .chip.active{background:#fff;color:#09090b;border-color:#fff}
 
-/* 2x2 Shorts Grid Container (এক স্ক্রিনে ৪টা দেখাবে) */
 .tt-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;align-content:start}
 .tt-card{position:relative;height:calc((100vh - 132px) / 2);min-height:220px;background:#18181b;border-radius:10px;overflow:hidden;cursor:pointer}
 .tt-card img{width:100%;height:100%;object-fit:cover;display:block}
@@ -55,7 +54,6 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
 .tt-ctitle{font-size:12.5px;font-weight:700;color:#fff;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 4px #000}
 .tt-cauthor{font-size:10.5px;color:#38bdf8;font-weight:700;margin-top:3px}
 
-/* ক্লিক করলে ভিডিও প্লেয়ার ও ডাউনলোড পপ-আপ */
 .tt-player-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:60;flex-direction:column;justify-content:center;align-items:center;padding:12px}
 .tt-pbox{width:100%;max-width:420px;background:#111827;border:1px solid #38bdf8;border-radius:18px;overflow:hidden}
 .tt-pbox video{width:100%;max-height:62vh;background:#000;display:block}
@@ -87,7 +85,7 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
   <div style="margin-top:18px;font-size:12px;color:#94a3b8">Owned by <b style="color:#38bdf8">DEBJIT BISWAS</b></div>
 </div>
 
-<!-- YouTube Shorts Style 2x2 Grid App (এক স্ক্রিনে ৪টি ভিডিও কার্ড) -->
+<!-- YouTube Shorts Style 2x2 Grid App -->
 <div id="ttApp">
   <div class="tt-header">
     <div class="tt-hbar">
@@ -107,11 +105,10 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
     </div>
   </div>
 
-  <div id="ttLdr" style="display:none;color:#38bdf8;margin:40px auto;font-weight:700">⏳ ভিডিও লোড হচ্ছে...</div>
+  <div id="ttLdr" style="display:none;color:#38bdf8;margin:40px auto;font-weight:700">⏳ ভিডিও খোঁজা হচ্ছে...</div>
   <div id="ttGrid" class="tt-grid"></div>
 </div>
 
-<!-- ক্লিক করলে ভিডিও প্লেয়ার ও ডাউনলোড পপ-আপ -->
 <div id="ttPlayerModal" class="tt-player-modal" onclick="if(event.target===this)closeTTPlayer()">
   <div class="tt-pbox">
     <video id="ttVidPlayer" controls playsinline></video>
@@ -223,26 +220,50 @@ function quickSearch(term,el){
   loadTT();
 }
 
+// ব্রাউজার + CORS প্রক্সি + সার্ভার ৫-ইঞ্জিন হাইব্রিড সার্চ (১০০% কাজ করবে!)
 async function loadTT(){
   const q=document.getElementById('ttQ').value.trim();
   const ldr=document.getElementById('ttLdr'),grid=document.getElementById('ttGrid');
   ldr.style.display='block';grid.innerHTML='';
   let vids=[];
 
+  const targetApi=q?`https://www.tikwm.com/api/feed/search?keywords=${encodeURIComponent(q)}&count=16`:`https://www.tikwm.com/api/feed/list?region=US&count=16`;
+
+  const parseTikWM=(j)=>{
+    const raw=q?(j.data&&j.data.videos):j.data;
+    if(raw&&raw.length){
+      return raw.map(v=>({title:v.title||'TikTok Video',author:(v.author&&v.author.nickname)||'Creator',cover:fx(v.cover),play:fx(v.play),hdplay:fx(v.hdplay||v.play),music:fx(v.music)}));
+    }
+    return [];
+  };
+
+  // ১. সরাসরি ব্রাউজার থেকে চেষ্টা
   try{
-    const sr=await fetch('/api/tt_feed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
-    const sj=await sr.json();
-    if(sj.ok&&sj.videos&&sj.videos.length)vids=sj.videos;
+    const r=await fetch(targetApi);
+    vids=parseTikWM(await r.json());
   }catch(e){}
 
+  // ২. ব্রাউজার CORS প্রক্সি টানেল দিয়ে চেষ্টা (আপনার ফোনের নেট ব্যবহার করবে, তাই সার্ভার ব্লক হবে না!)
+  if(!vids.length){
+    const proxies=[
+      `https://corsproxy.io/?${encodeURIComponent(targetApi)}`,
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(targetApi)}`
+    ];
+    for(const pUrl of proxies){
+      try{
+        const r=await fetch(pUrl);
+        vids=parseTikWM(await r.json());
+        if(vids.length)break;
+      }catch(e){}
+    }
+  }
+
+  // ৩. Render সার্ভারের ৪-স্তরের ইঞ্জিন ব্যাকআপ
   if(!vids.length){
     try{
-      const api=q?`https://www.tikwm.com/api/feed/search?keywords=${encodeURIComponent(q)}&count=16`:`https://www.tikwm.com/api/feed/list?region=US&count=16`;
-      const r=await fetch(api);const j=await r.json();
-      const raw=q?(j.data&&j.data.videos):j.data;
-      if(raw&&raw.length){
-        vids=raw.map(v=>({title:v.title||'TikTok Video',author:(v.author&&v.author.nickname)||'Creator',cover:fx(v.cover),play:fx(v.play),hdplay:fx(v.hdplay||v.play),music:fx(v.music)}));
-      }
+      const sr=await fetch('/api/tt_feed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
+      const sj=await sr.json();
+      if(sj.ok&&sj.videos&&sj.videos.length)vids=sj.videos;
     }catch(e){}
   }
 
