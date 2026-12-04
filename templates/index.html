@@ -23,13 +23,23 @@
             color: rgba(255, 255, 255, 0.035); white-space: nowrap; transform: rotate(-16deg);
         }
         .card {
-            position: relative; z-index: 1; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(22px);
+            position: relative; z-index: 1; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(22px);
             border: 1px solid rgba(255, 255, 255, 0.14); border-top: 1px solid rgba(56, 189, 248, 0.45);
-            border-radius: 28px; padding: 28px 20px; width: 100%; max-width: 480px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.85); text-align: center;
+            border-radius: 28px; padding: 22px 20px 26px; width: 100%; max-width: 480px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.85); text-align: center;
         }
+        /* টপ বার (History ও Settings বাটন) */
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+        }
+        .icon-btn {
+            background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.25); color: #e2e8f0;
+            padding: 7px 13px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s;
+        }
+        .icon-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+
         .prime-pill {
             display: inline-block; background: linear-gradient(90deg, rgba(245, 158, 11, 0.15), rgba(56, 189, 248, 0.15));
-            color: #fbbf24; padding: 5px 14px; border-radius: 30px; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px; border: 1px solid rgba(251, 191, 36, 0.35);
+            color: #fbbf24; padding: 5px 14px; border-radius: 30px; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; border: 1px solid rgba(251, 191, 36, 0.35);
         }
         h1 {
             font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 800;
@@ -68,11 +78,39 @@
         .dl-pill { background: linear-gradient(135deg, #0ea5e9, #3b82f6); color: #fff; padding: 6px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; }
         .footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; color: #94a3b8; }
         .footer strong { background: linear-gradient(90deg, #38bdf8, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+
+        /* পপ-আপ মডাল (History ও Settings) */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(10px);
+            z-index: 50; justify-content: center; align-items: center; padding: 16px;
+        }
+        .modal-box {
+            background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 24px;
+            padding: 22px; width: 100%; max-width: 420px; text-align: left; box-shadow: 0 25px 50px rgba(0,0,0,0.9);
+        }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #1e293b; padding-bottom: 10px; }
+        .modal-head h3 { font-size: 17px; color: #38bdf8; }
+        .close-modal { background: #1e293b; color: #fff; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-weight: bold; }
+        .hist-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .hist-item { background: #020617; border: 1px solid #1e293b; padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+        .hist-item:hover { border-color: #38bdf8; }
+        .hist-title { font-size: 13px; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hist-url { font-size: 11px; color: #38bdf8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .clear-hist-btn { width: 100%; margin-top: 12px; padding: 10px; background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); border-radius: 12px; font-weight: 700; cursor: pointer; }
+        .dev-card { background: #020617; border: 1px solid #1e293b; padding: 16px; border-radius: 16px; text-align: center; }
+        .dev-avatar { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; margin: 0 auto 10px; color: #fff; }
+        .mail-btn { display: inline-block; margin-top: 12px; padding: 10px 18px; background: linear-gradient(135deg, #0284c7, #6366f1); color: #fff; text-decoration: none; border-radius: 12px; font-size: 13px; font-weight: 700; }
     </style>
 </head>
 <body>
 <div class="bg-watermark"><span>DEBJIT BISWAS</span><span>DEBJIT BISWAS</span><span>DEBJIT BISWAS</span></div>
+
 <div class="card">
+    <div class="top-bar">
+        <button class="icon-btn" onclick="openModal('historyModal')">🕒 History</button>
+        <button class="icon-btn" onclick="openModal('settingsModal')">⚙️ Settings</button>
+    </div>
+
     <div class="prime-pill">👑 PRIME EDITION • ULTRA HD</div>
     <h1>⚡ Deb Web Downloader</h1>
     <p class="subtitle">যেকোনো ভিডিও লিঙ্ক শেয়ার বা পেস্ট করে পছন্দের কোয়ালিটি বেছে নিন</p>
@@ -92,10 +130,83 @@
     <div class="footer">Designed & Owned by <strong>DEBJIT BISWAS</strong></div>
 </div>
 
+<!-- History Modal -->
+<div id="historyModal" class="modal" onclick="if(event.target===this) closeModal('historyModal')">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>🕒 পূর্ববর্তী লিঙ্ক (History)</h3>
+            <button class="close-modal" onclick="closeModal('historyModal')">✕</button>
+        </div>
+        <div id="histList" class="hist-list"></div>
+        <button class="clear-hist-btn" onclick="clearHistory()">🗑️ সব হিস্টরি মুছে ফেলুন</button>
+    </div>
+</div>
+
+<!-- Settings / Developer Info Modal -->
+<div id="settingsModal" class="modal" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>⚙️ Settings & Contact</h3>
+            <button class="close-modal" onclick="closeModal('settingsModal')">✕</button>
+        </div>
+        <div class="dev-card">
+            <div class="dev-avatar">DB</div>
+            <div style="font-size:12px; color:#38bdf8; font-weight:700; letter-spacing:1px;">APP OWNER & DEVELOPER</div>
+            <h2 style="font-size:20px; margin:4px 0; color:#fff;">Debjit Biswas</h2>
+            <p style="font-size:13px; color:#94a3b8; margin-top:8px;">যেকোনো প্রয়োজনে বা মতামত জানাতে নিচের ইমেইলে যোগাযোগ করুন:</p>
+            <div style="background:#0f172a; padding:8px 12px; border-radius:10px; margin-top:10px; font-size:13px; color:#fbbf24; border:1px solid #1e293b;">
+                📧 db8114045@gmail.com
+            </div>
+            <a class="mail-btn" href="mailto:db8114045@gmail.com?subject=Deb%20Web%20Downloader%20Support">✉️ ইমেইল পাঠান</a>
+        </div>
+    </div>
+</div>
+
 <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
     function toggleClear() { document.getElementById('clearBtn').style.display = document.getElementById('videoUrl').value ? 'block' : 'none'; }
     function clearInput() { document.getElementById('videoUrl').value = ''; toggleClear(); document.getElementById('result').style.display = 'none'; document.getElementById('errorMsg').style.display = 'none'; }
+
+    function openModal(id) {
+        if (id === 'historyModal') renderHistory();
+        document.getElementById(id).style.display = 'flex';
+    }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function saveHistory(url, title) {
+        let hist = JSON.parse(localStorage.getItem('deb_dl_history') || '[]');
+        hist = hist.filter(item => item.url !== url);
+        hist.unshift({ url, title: title || 'Social Media Video', time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) });
+        if (hist.length > 25) hist.pop();
+        localStorage.setItem('deb_dl_history', JSON.stringify(hist));
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('histList');
+        const hist = JSON.parse(localStorage.getItem('deb_dl_history') || '[]');
+        if (!hist.length) {
+            list.innerHTML = '<p style="color:#64748b; text-align:center; padding:20px 0; font-size:13px;">এখনো কোনো লিঙ্ক ব্যবহার করা হয়নি।</p>';
+            return;
+        }
+        list.innerHTML = hist.map(h => `
+            <div class="hist-item" onclick="useHistoryLink('${h.url}')">
+                <div class="hist-title">${h.title} <span style="color:#64748b; font-size:11px;">(${h.time})</span></div>
+                <div class="hist-url">${h.url}</div>
+            </div>
+        `).join('');
+    }
+
+    function useHistoryLink(url) {
+        closeModal('historyModal');
+        document.getElementById('videoUrl').value = url;
+        toggleClear();
+        fetchFormats();
+    }
+
+    function clearHistory() {
+        localStorage.removeItem('deb_dl_history');
+        renderHistory();
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
         const p = new URLSearchParams(window.location.search);
@@ -103,7 +214,8 @@
         if (m) { document.getElementById('videoUrl').value = m[0]; toggleClear(); fetchFormats(); }
     });
 
-    function showResults(title, thumb, formats) {
+    function showResults(url, title, thumb, formats) {
+        saveHistory(url, title);
         const list = document.getElementById('qualityList');
         document.getElementById('videoTitle').innerText = title || 'Debjit_Media';
         document.getElementById('videoThumb').src = thumb || 'https://cdn-icons-png.flaticon.com/512/724/724933.png';
@@ -125,7 +237,6 @@
 
         err.style.display = "none"; result.style.display = "none"; loader.style.display = "block";
 
-        // ১. TikTok হলে সরাসরি ব্রাউজার থেকেই API কল করা (কোনো সার্ভার ব্লক হবে না!)
         if (url.includes("tiktok.com")) {
             try {
                 const ttRes = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`);
@@ -138,18 +249,17 @@
                     if (d.hdplay) formats.push({type: 'mp4', label: '1080p Full HD (No Watermark)', size: 'Ultra HD', url: fixUrl(d.hdplay)});
                     if (d.play) formats.push({type: 'mp4', label: '720p HD (No Watermark)', size: 'Standard HD', url: fixUrl(d.play)});
                     if (d.music) formats.push({type: 'mp3', label: 'MP3 Audio', size: 'Original Sound', url: fixUrl(d.music)});
-                    showResults(d.title || 'TikTok HD Video', fixUrl(d.cover), formats);
+                    showResults(url, d.title || 'TikTok HD Video', fixUrl(d.cover), formats);
                     return;
                 }
             } catch (e) {}
         }
 
-        // ২. অন্যান্য প্ল্যাটফর্ম বা ব্যাকআপের জন্য সার্ভার ব্যবহার
         try {
             const res = await fetch('/get_formats', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url}) });
             const data = await res.json(); loader.style.display = "none";
             if (data.error) { err.innerText = data.error; err.style.display = "block"; }
-            else { showResults(data.title, data.thumbnail, data.formats); }
+            else { showResults(url, data.title, data.thumbnail, data.formats); }
         } catch (e) { loader.style.display = "none"; err.innerText = "⚠️ সার্ভারের সাথে সংযোগ করা যাচ্ছে না!"; err.style.display = "block"; }
     }
 </script>
