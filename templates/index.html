@@ -45,43 +45,45 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
 .bottom-tt-bar{margin-top:20px;padding-top:14px;border-top:1px dashed #334155}
 .tt-entry-btn{width:100%;padding:11px;border-radius:14px;background:linear-gradient(135deg,rgba(236,72,153,.18),rgba(99,102,241,.18));border:1px solid rgba(236,72,153,.45);color:#f472b6;font-size:13px;font-weight:800;cursor:pointer;letter-spacing:.4px}
 
-/* YouTube স্টাইল AI TikTok ওয়াচ ও ফীড ইন্টারফেস */
-#ttApp{display:none;position:fixed;inset:0;background:#0f0f0f;z-index:40;flex-direction:column}
-.yt-header{padding:10px 12px;background:#0f0f0f;border-bottom:1px solid #27272a}
-.yt-hbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.yt-sbar{display:flex;gap:6px;align-items:center}
-.yt-sbar input{margin:0;padding:9px 14px;border-radius:20px;background:#121212;border:1px solid #303030;font-size:13px}
-.yt-sbtn{background:#27272a;border:1px solid #3f3f46;color:#fff;padding:9px 15px;border-radius:20px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
-.yt-chips{display:flex;gap:7px;overflow-x:auto;margin-top:9px;padding-bottom:2px}
-.yt-chips::-webkit-scrollbar{display:none}
-.chip{background:#27272a;border:none;color:#f1f1f1;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
-.chip.active{background:#f1f1f1;color:#0f0f0f;font-weight:700}
+/* TikTok 2x2 Grid App (এক স্ক্রিনে ৪টি কার্ড থাকবে, নিচে স্ক্রল করলে আরও আসবে) */
+#ttApp{display:none;position:fixed;inset:0;background:#09090b;z-index:40;flex-direction:column}
+.tt-header{padding:10px 12px 8px;background:#09090b;border-bottom:1px solid #1e293b}
+.tt-hbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tt-sbar{display:flex;gap:6px;align-items:center}
+.tt-sbar input{margin:0;padding:9px 14px;border-radius:20px;background:#18181b;border:1px solid #27272a;font-size:13px}
+.tt-sbtn{background:linear-gradient(135deg,#ec4899,#8b5cf6);border:none;color:#fff;padding:9px 14px;border-radius:20px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.tt-chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+.tt-chips::-webkit-scrollbar{display:none}
+.chip{background:#18181b;border:1px solid #27272a;color:#e4e4e7;padding:5px 11px;border-radius:16px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+.chip.active{background:#fff;color:#09090b;border-color:#fff}
 
-.yt-feed{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:16px}
-.yt-card{background:#18181b;border-radius:14px;overflow:hidden;cursor:pointer;border:1px solid #27272a;transition:.2s}
-.yt-thumb-box{position:relative;width:100%;aspect-ratio:16/9;background:#000}
-.yt-thumb-box img{width:100%;height:100%;object-fit:cover;display:block}
-.yt-badge{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.85);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:5px}
-.yt-meta{display:flex;gap:10px;padding:11px 12px;text-align:left;align-items:flex-start}
-.yt-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#27272a}
-.yt-texts{flex:1;min-width:0}
-.yt-title{font-size:14px;font-weight:700;color:#f1f1f1;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.yt-sub{font-size:12px;color:#aaaaaa;margin-top:4px;font-weight:600}
+/* 2x2 Grid Container (এক স্ক্রিনে ৪টা দেখাবে) */
+.tt-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;align-content:start}
+.tt-card{position:relative;height:calc((100vh - 134px) / 2);min-height:220px;background:#18181b;border-radius:10px;overflow:hidden;cursor:pointer}
+.tt-card img{width:100%;height:100%;object-fit:cover;display:block}
+.ai-badge{position:absolute;top:7px;left:7px;background:rgba(236,72,153,.9);color:#fff;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:6px}
+.tt-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.94) 0%,rgba(0,0,0,.25) 45%,transparent 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:9px;text-align:left}
+.tt-ctitle{font-size:12px;font-weight:700;color:#fff;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 4px #000}
+.tt-author-row{display:flex;align-items:center;gap:5px;margin-top:5px;background:rgba(255,255,255,.14);padding:3px 7px;border-radius:12px;width:fit-content;max-width:100%}
+.tt-author-row img{width:16px;height:16px;border-radius:50%;object-fit:cover}
+.tt-cauthor{font-size:10.5px;color:#38bdf8;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-#ytWatchPage{display:none;position:fixed;inset:0;background:#0f0f0f;z-index:60;flex-direction:column;overflow-y:auto}
-.watch-top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#0f0f0f;border-bottom:1px solid #27272a}
-.player-container{width:100%;aspect-ratio:16/9;background:#000;position:relative}
-.player-container video,.player-container iframe{width:100%;height:100%;border:none;display:block;background:#000}
+/* ভিডিও প্লেয়ার ও নিচে Download অপশন পেজ */
+#ttWatchPage{display:none;position:fixed;inset:0;background:#09090b;z-index:60;flex-direction:column;overflow-y:auto}
+.watch-top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#09090b;border-bottom:1px solid #1e293b}
+.player-container{width:100%;max-height:56vh;background:#000;display:flex;justify-content:center;align-items:center}
+.player-container video{width:100%;max-height:56vh;object-fit:contain;background:#000;display:block}
 .watch-details{padding:14px;text-align:left}
-.watch-title{font-size:16px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:12px}
+.watch-title{font-size:15px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:12px}
 .channel-bar{display:flex;justify-content:space-between;align-items:center;background:#18181b;padding:10px 12px;border-radius:14px;margin-bottom:12px;cursor:pointer;border:1px solid #27272a}
 .channel-left{display:flex;align-items:center;gap:10px}
 .channel-left img{width:40px;height:40px;border-radius:50%;object-fit:cover}
-.yt-dl-main-btn{width:100%;padding:13px;border-radius:24px;background:#f1f1f1;color:#0f0f0f;font-size:15px;font-weight:800;border:none;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px}
+.yt-dl-main-btn{width:100%;padding:13px;border-radius:24px;background:linear-gradient(135deg,#ec4899,#6366f1);color:#fff;font-size:15px;font-weight:800;border:none;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px}
 
-#ttProfileView{display:none;position:fixed;inset:0;background:#0f0f0f;z-index:70;flex-direction:column}
-.prof-head{padding:14px;background:#18181b;border-bottom:1px solid #27272a;text-align:center;position:relative}
-.prof-avatar{width:68px;height:68px;border-radius:50%;border:2px solid #38bdf8;object-fit:cover;margin:0 auto 6px;display:block}
+/* ক্রিয়েটর প্রোফাইল ভিউ (2x2 Grid) */
+#ttProfileView{display:none;position:fixed;inset:0;background:#09090b;z-index:70;flex-direction:column}
+.prof-head{padding:14px;background:#111827;border-bottom:1px solid #1e293b;text-align:center;position:relative}
+.prof-avatar{width:68px;height:68px;border-radius:50%;border:2px solid #ec4899;object-fit:cover;margin:0 auto 6px;display:block}
 </style>
 </head>
 <body>
@@ -106,7 +108,7 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
     <div id="qList"></div>
   </div>
 
-  <!-- হোম পেজের নিচে TikTok খোলার অপশন -->
+  <!-- হোম পেজের একদম নিচে TikTok খোলার অপশন -->
   <div class="bottom-tt-bar">
     <button type="button" class="tt-entry-btn" onclick="openM('ttUnlockMod')">👑 Access AI TikTok Prime</button>
     <div style="margin-top:12px;font-size:12px;color:#94a3b8">Owned by <b style="color:var(--theme)">DEBJIT BISWAS</b></div>
@@ -117,43 +119,43 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
 <div id="ttUnlockMod" class="modal" onclick="if(event.target===this)closeM('ttUnlockMod')">
   <div class="mbox" style="text-align:center">
     <div class="mhead"><b style="color:#f472b6">🔐 AI TikTok Prime Access</b><button type="button" class="tbtn" onclick="closeM('ttUnlockMod')">✕</button></div>
-    <p style="font-size:12px;color:#cbd5e1;margin-bottom:12px">AI-তৈরি ভাইরাল ভিডিও দেখতে পাসওয়ার্ড দিন (৩০ মিনিট সক্রিয় থাকবে):</p>
+    <p style="font-size:12px;color:#cbd5e1;margin-bottom:12px">শুধুমাত্র TikTok-এর AI ভিডিও দেখতে পাসওয়ার্ড দিন (৩০ মিনিট সক্রিয় থাকবে):</p>
     <input type="password" id="pIn" name="tt_secret" autocomplete="new-password" placeholder="Enter Password..." onkeypress="if(event.key==='Enter')unlock()">
-    <button type="button" class="btn" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)" onclick="unlock()">🚀 Open AI Videos</button>
+    <button type="button" class="btn" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)" onclick="unlock()">🚀 Open AI TikTok</button>
     <div id="pErr" style="color:#fb7185;font-size:12px;margin-top:8px;display:none"></div>
   </div>
 </div>
 
-<!-- YouTube স্টাইল AI TikTok ফীড ও সার্চ পেজ -->
+<!-- TikTok 2x2 Grid App (এক স্ক্রিনে ৪টি কার্ড থাকবে) -->
 <div id="ttApp">
-  <div class="yt-header">
-    <div class="yt-hbar">
-      <b style="font-size:18px;color:#fff">▶️ AI TikTok Studio</b>
+  <div class="tt-header">
+    <div class="tt-hbar">
+      <b style="font-size:17px;color:#fff">🤖 AI TikTok Prime</b>
       <button type="button" class="tbtn" onclick="lockNow()">🔒 Lock & Exit</button>
     </div>
-    <div class="yt-sbar">
-      <input type="text" id="ttQ" placeholder="সার্চ করুন (যেমন: talking fruit, ai cat)..." onkeypress="if(event.key==='Enter')loadTT()">
-      <button type="button" class="yt-sbtn" onclick="loadTT()">🔍 Search</button>
+    <div class="tt-sbar">
+      <input type="text" id="ttQ" placeholder="TikTok AI ভিডিও সার্চ করুন (যেমন: talking fruit)..." onkeypress="if(event.key==='Enter')loadTT()">
+      <button type="button" class="tt-sbtn" onclick="loadTT()">🔍 Search</button>
     </div>
-    <div class="yt-chips">
-      <span class="chip active" onclick="quickSearch('ai generated video viral',this)">All AI Viral</span>
+    <div class="tt-chips">
+      <span class="chip active" onclick="quickSearch('ai generated video',this)">🤖 All AI Viral</span>
       <span class="chip" onclick="quickSearch('talking fruit ai',this)">🍎 AI Fruits</span>
-      <span class="chip" onclick="quickSearch('ai cat animal funny',this)">🐾 AI Animals</span>
+      <span class="chip" onclick="quickSearch('ai cat animal',this)">🐾 AI Animals</span>
       <span class="chip" onclick="quickSearch('ai horror story',this)">👻 AI Horror</span>
       <span class="chip" onclick="quickSearch('ai movie animation',this)">🎬 AI Cinema</span>
       <span class="chip" onclick="quickSearch('ai funny video',this)">😂 AI Funny</span>
     </div>
   </div>
 
-  <div id="ttLdr" style="display:none;color:#38bdf8;margin:40px auto;font-weight:700">⏳ ভিডিও লোড হচ্ছে...</div>
-  <div id="ttFeed" class="yt-feed"></div>
+  <div id="ttLdr" style="display:none;color:#38bdf8;margin:40px auto;font-weight:700">⏳ TikTok AI ভিডিও খোঁজা হচ্ছে...</div>
+  <div id="ttGrid" class="tt-grid"></div>
 </div>
 
-<!-- YouTube স্টাইল Watch Page -->
-<div id="ytWatchPage">
+<!-- ভিডিও প্লেয়ার পেজ (ওপরে TikTok ভিডিও চলবে + নিচে Download বাটন) -->
+<div id="ttWatchPage">
   <div class="watch-top">
-    <button type="button" class="tbtn" onclick="closeWatchPage()">⬅️ Back to Videos</button>
-    <span style="font-size:12px;color:#38bdf8;font-weight:700">HD PLAYER</span>
+    <button type="button" class="tbtn" onclick="closeWatchPage()">⬅️ Back to TikTok</button>
+    <span style="font-size:12px;color:#f472b6;font-weight:700">TIKTOK HD PLAYER</span>
   </div>
 
   <div id="playerArea" class="player-container"></div>
@@ -163,10 +165,10 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
 
     <div id="watchChannelBar" class="channel-bar">
       <div class="channel-left">
-        <img id="watchAvatar" src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png">
+        <img id="watchAvatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
         <div>
           <div id="watchAuthor" style="font-size:14px;font-weight:700;color:#fff"></div>
-          <div style="font-size:11px;color:#38bdf8">প্রোফাইলের সব ভিডিও দেখুন ➡️</div>
+          <div style="font-size:11px;color:#38bdf8">TikTok প্রোফাইলের সব ভিডিও দেখুন ➡️</div>
         </div>
       </div>
     </div>
@@ -179,22 +181,21 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
 <div id="qualityModal" class="modal" onclick="if(event.target===this)closeM('qualityModal')">
   <div class="mbox">
     <div class="mhead"><b style="color:#38bdf8">⬇️ কোয়ালিটি বেছে নিন</b><button type="button" class="tbtn" onclick="closeM('qualityModal')">✕</button></div>
-    <p style="font-size:11px;color:#94a3b8;margin-bottom:10px">ডাউনলোড বাটনে চাপ দেওয়ার পর ফাইল প্রস্তুত হতে ৩-৫ সেকেন্ড সময় লাগতে পারে:</p>
-    <div id="qModalLdr" style="display:none;color:#38bdf8;text-align:center;padding:15px;font-weight:700">⏳ কোয়ালিটি লোড হচ্ছে...</div>
     <div id="qModalList"></div>
   </div>
 </div>
 
-<!-- ক্রিয়েটর প্রোফাইল ভিউ -->
+<!-- TikTok ক্রিয়েটর প্রোফাইল ভিউ (2x2 Grid) -->
 <div id="ttProfileView">
   <div class="prof-head">
     <button type="button" class="tbtn" style="position:absolute;left:12px;top:12px" onclick="closeProfile()">⬅️ Back</button>
-    <img id="profAvatar" class="prof-avatar" src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png">
+    <img id="profAvatar" class="prof-avatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
     <h3 id="profName" style="font-size:17px;color:#fff">AI Creator</h3>
     <div id="profHandle" style="font-size:12px;color:#38bdf8;font-weight:700">@creator</div>
+    <p id="profBio" style="font-size:11.5px;color:#94a3b8;margin-top:4px"></p>
   </div>
-  <div id="profLdr" style="display:none;color:#38bdf8;margin:30px auto;font-weight:700">⏳ প্রোফাইলের সব ভিডিও লোড হচ্ছে...</div>
-  <div id="profFeed" class="yt-feed"></div>
+  <div id="profLdr" style="display:none;color:#38bdf8;margin:30px auto;font-weight:700">⏳ প্রোফাইলের সব TikTok ভিডিও লোড হচ্ছে...</div>
+  <div id="profGrid" class="tt-grid"></div>
 </div>
 
 <div id="hMod" class="modal" onclick="if(event.target===this)closeM('hMod')">
@@ -298,66 +299,98 @@ function quickSearch(term,el){
   loadTT();
 }
 
-function renderYouTubeStyleCards(vids,container){
+// 2x2 Grid কার্ড রেন্ডার করা (এক স্ক্রিনে ৪টি কার্ড থাকবে)
+function render2x2GridCards(vids,container){
   container.innerHTML='';
   vids.forEach(v=>{
-    const card=document.createElement('div');card.className='yt-card';
-    const av=v.avatar||'https://cdn-icons-png.flaticon.com/512/4712/4712109.png';
+    const card=document.createElement('div');card.className='tt-card';
+    const av=v.avatar||'https://cdn-icons-png.flaticon.com/512/149/149071.png';
     card.innerHTML=`
-      <div class="yt-thumb-box">
-        <img src="${v.cover||'https://cdn-icons-png.flaticon.com/512/724/724933.png'}" alt="">
-        <span class="yt-badge">🤖 AI HD</span>
-      </div>
-      <div class="yt-meta">
-        <img class="yt-avatar" src="${av}" alt="">
-        <div class="yt-texts">
-          <div class="yt-title">${v.title}</div>
-          <div class="yt-sub">${v.author} • AI Generated</div>
+      <img src="${v.cover||'https://cdn-icons-png.flaticon.com/512/724/724933.png'}" alt="">
+      <div class="ai-badge">🤖 TikTok AI</div>
+      <div class="tt-grad">
+        <div class="tt-ctitle">${v.title}</div>
+        <div class="tt-author-row" id="profBtn">
+          <img src="${av}" alt="">
+          <span class="tt-cauthor">@${v.unique_id||v.author}</span>
         </div>
       </div>`;
-    card.onclick=()=>openWatchPage(v);
+    card.onclick=(e)=>{
+      if(e.target.closest('#profBtn')&&v.unique_id){
+        e.stopPropagation();
+        openCreatorProfile(v.unique_id,v.author,av);
+      }else{
+        openWatchPage(v);
+      }
+    };
     container.appendChild(card);
   });
 }
 
+// শুধুমাত্র TikTok-এর AI ভিডিও লোড ও সার্চ (ব্রাউজার প্রক্সি + সার্ভার ৩-ইঞ্জিন)
 async function loadTT(){
   const rawQ=document.getElementById('ttQ').value.trim();
-  const searchQ=!rawQ?'ai generated video viral':(rawQ.toLowerCase().includes('ai')?rawQ:`${rawQ} ai generated`);
-  const ldr=document.getElementById('ttLdr'),feed=document.getElementById('ttFeed');
-  ldr.style.display='block';feed.innerHTML='';
+  const searchQ=!rawQ?'ai generated video':(rawQ.toLowerCase().includes('ai')?rawQ:`${rawQ} ai`);
+  const ldr=document.getElementById('ttLdr'),grid=document.getElementById('ttGrid');
+  ldr.style.display='block';grid.innerHTML='';
   let vids=[];
 
-  try{
-    const sr=await fetch('/api/tt_feed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQ})});
-    const sj=await sr.json();
-    if(sj.ok&&sj.videos&&sj.videos.length)vids=sj.videos;
-  }catch(e){}
+  const targetApi=`https://www.tikwm.com/api/feed/search?keywords=${encodeURIComponent(searchQ)}&count=20&cursor=0`;
+  const parseList=(j)=>{
+    const raw=(j.data&&j.data.videos)||[];
+    return raw.map(v=>{
+      const vidId=String(v.video_id||v.id||'');
+      const uid=(v.author&&v.author.unique_id)||'';
+      return {
+        id:vidId,title:v.title||'AI TikTok Video',
+        author:(v.author&&v.author.nickname)||'AI Creator',
+        unique_id:uid,avatar:fx(v.author&&v.author.avatar),
+        cover:fx(v.cover),play:fx(v.play),hdplay:fx(v.hdplay||v.play),
+        music:fx(v.music),orig:(uid&&vidId)?`https://www.tiktok.com/@${uid}/video/${vidId}`:fx(v.play)
+      };
+    }).filter(x=>x.play);
+  };
+
+  // ১. ব্রাউজার + CORS টানেল (আপনার ফোনের নেটওয়ার্ক দিয়ে দ্রুত লোড হবে)
+  for(const u of [targetApi,`https://corsproxy.io/?${encodeURIComponent(targetApi)}`,`https://api.allorigins.win/raw?url=${encodeURIComponent(targetApi)}`]){
+    try{
+      const r=await fetch(u);
+      vids=parseList(await r.json());
+      if(vids.length)break;
+    }catch(e){}
+  }
+
+  // ২. সার্ভার TikTok ইঞ্জিন ব্যাকআপ
+  if(!vids.length){
+    try{
+      const sr=await fetch('/api/tt_feed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQ})});
+      const sj=await sr.json();
+      if(sj.ok&&sj.videos&&sj.videos.length)vids=sj.videos;
+    }catch(e){}
+  }
 
   ldr.style.display='none';
   if(!vids.length){
-    feed.innerHTML=`<div style="padding:40px 20px;text-align:center"><p style="color:#fb7185;margin-bottom:12px">⚠️ ভিডিও লোড হতে সময় নিচ্ছে।</p><button type="button" class="yt-sbtn" onclick="loadTT()">🔄 আবার চেষ্টা করুন</button></div>`;
+    grid.innerHTML=`<div style="grid-column:1/-1;padding:40px 20px;text-align:center"><p style="color:#fb7185;margin-bottom:12px">⚠️ TikTok ভিডিও লোড হতে সময় নিচ্ছে।</p><button type="button" class="tt-sbtn" onclick="loadTT()">🔄 আবার চেষ্টা করুন</button></div>`;
     return;
   }
-  renderYouTubeStyleCards(vids,feed);
+  render2x2GridCards(vids,grid);
 }
 
+// ভিডিও প্লেয়ার পেজ ওপেন করা (ওপরে TikTok ভিডিও চলবে + নিচে Download বাটন)
 function openWatchPage(v){
   currentWatchVideo=v;
-  const page=document.getElementById('ytWatchPage');
+  const page=document.getElementById('ttWatchPage');
   const playerArea=document.getElementById('playerArea');
 
-  if(v.source==='youtube'&&v.id){
-    playerArea.innerHTML=`<iframe src="https://www.youtube.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
-  }else{
-    playerArea.innerHTML=`<video src="/proxy_stream?url=${encodeURIComponent(v.play)}" controls autoplay playsinline></video>`;
-  }
+  playerArea.innerHTML=`<video src="/proxy_stream?url=${encodeURIComponent(v.play)}" poster="${v.cover||''}" controls autoplay playsinline></video>`;
 
   document.getElementById('watchTitle').innerText=v.title;
-  const av=v.avatar||'https://cdn-icons-png.flaticon.com/512/4712/4712109.png';
+  const av=v.avatar||'https://cdn-icons-png.flaticon.com/512/149/149071.png';
   document.getElementById('watchAvatar').src=av;
-  document.getElementById('watchAuthor').innerText=v.author;
+  document.getElementById('watchAuthor').innerText=`${v.author} (@${v.unique_id||'creator'})`;
   document.getElementById('watchChannelBar').onclick=()=>{
-    if(v.unique_id)openCreatorProfile(v.unique_id,v.author,av,v.source||'tiktok');
+    if(v.unique_id)openCreatorProfile(v.unique_id,v.author,av);
   };
 
   page.style.display='flex';
@@ -365,62 +398,72 @@ function openWatchPage(v){
 
 function closeWatchPage(){
   document.getElementById('playerArea').innerHTML='';
-  document.getElementById('ytWatchPage').style.display='none';
+  document.getElementById('ttWatchPage').style.display='none';
 }
 
-async function openWatchDownloadModal(){
+// Download বাটনে চাপ দিলে কোয়ালিটি অপশন (1080p, 720p, MP3) দেখাবে
+function openWatchDownloadModal(){
   if(!currentWatchVideo)return;
   const v=currentWatchVideo;
   const list=document.getElementById('qModalList');
-  const ldr=document.getElementById('qModalLdr');
-  list.innerHTML='';ldr.style.display='block';
+  const t=encodeURIComponent(v.title||'TikTok_AI_Video');
+  const orig=encodeURIComponent(v.orig||v.play);
+  let html='';
+  if(v.hdplay)html+=`<a class="qrow" href="/download?type=mp4&url=${encodeURIComponent(v.hdplay)}&orig=${orig}&q=1080&title=${t}"><span>🎬 <b>1080p Full HD (No Watermark)</b></span><span class="dl">⬇️ Download</span></a>`;
+  if(v.play)html+=`<a class="qrow" href="/download?type=mp4&url=${encodeURIComponent(v.play)}&orig=${orig}&q=720&title=${t}"><span>🎬 <b>720p HD (No Watermark)</b></span><span class="dl">⬇️ Download</span></a>`;
+  if(v.music)html+=`<a class="qrow" href="/download?type=mp3&url=${encodeURIComponent(v.music)}&orig=${orig}&q=audio&title=${t}"><span>🎵 <b>MP3 Original Sound</b></span><span class="dl">⬇️ Download</span></a>`;
+  list.innerHTML=html;
   openM('qualityModal');
-
-  try{
-    const r=await fetch('/api/get_video_qualities',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({source:v.source,url:v.play,play:v.play,hdplay:v.hdplay,music:v.music,title:v.title})
-    });
-    const d=await r.json();
-    ldr.style.display='none';
-    if(d.ok&&d.formats&&d.formats.length){
-      const t=encodeURIComponent(v.title||'AI_Video');
-      list.innerHTML=d.formats.map(f=>`
-        <a class="qrow" href="/download?type=${f.type}&url=${encodeURIComponent(f.url)}&orig=${encodeURIComponent(f.orig||f.url)}&q=${f.q||'720'}&title=${t}">
-          <span>${f.type==='mp3'?'🎵':'🎬'} <b>${f.label}</b></span>
-          <span class="dl">⬇️ Download</span>
-        </a>`).join('');
-    }else{
-      list.innerHTML='<p style="color:#fb7185;text-align:center;font-size:13px">⚠️ ডাউনলোড কোয়ালিটি পাওয়া যায়নি।</p>';
-    }
-  }catch(e){
-    ldr.style.display='none';
-    list.innerHTML='<p style="color:#fb7185;text-align:center;font-size:13px">⚠️ সার্ভার সংযোগ ত্রুটি!</p>';
-  }
 }
 
-async function openCreatorProfile(uniqueId,nickname,avatar,source){
+// TikTok ক্রিয়েটরের প্রোফাইলে গিয়ে তার ছাড়া সব ভিডিও 2x2 গ্রিডে দেখা
+async function openCreatorProfile(uniqueId,nickname,avatar){
   closeWatchPage();
   const pv=document.getElementById('ttProfileView');
-  const pFeed=document.getElementById('profFeed');
+  const pGrid=document.getElementById('profGrid');
   const pLdr=document.getElementById('profLdr');
-  document.getElementById('profAvatar').src=avatar||'https://cdn-icons-png.flaticon.com/512/4712/4712109.png';
+  document.getElementById('profAvatar').src=avatar||'https://cdn-icons-png.flaticon.com/512/149/149071.png';
   document.getElementById('profName').innerText=nickname||uniqueId;
-  document.getElementById('profHandle').innerText=source==='youtube'?'AI Creator Channel':'@'+uniqueId;
-  pFeed.innerHTML='';pLdr.style.display='block';
+  document.getElementById('profHandle').innerText='@'+uniqueId;
+  document.getElementById('profBio').innerText='TikTok AI Creator';
+  pGrid.innerHTML='';pLdr.style.display='block';
   pv.style.display='flex';
 
-  try{
-    const sr=await fetch('/api/tt_user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({unique_id:uniqueId,nickname:nickname,source:source})});
-    const sj=await sr.json();
-    pLdr.style.display='none';
-    if(sj.ok&&sj.videos&&sj.videos.length){
-      renderYouTubeStyleCards(sj.videos,pFeed);
-    }else{
-      pFeed.innerHTML='<p style="padding:30px;color:#94a3b8">এই প্রোফাইলের ভিডিও লোড করা যাচ্ছে না।</p>';
-    }
-  }catch(e){pLdr.style.display='none'}
+  let vids=[];
+  const userApi=`https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(uniqueId)}&count=20&cursor=0`;
+  for(const u of [userApi,`https://corsproxy.io/?${encodeURIComponent(userApi)}`]){
+    try{
+      const r=await fetch(u);const j=await r.json();
+      const raw=(j.data&&j.data.videos)||[];
+      if(raw.length){
+        vids=raw.map(v=>({
+          id:String(v.video_id||v.id||''),title:v.title||'AI Video',author:nickname||uniqueId,unique_id:uniqueId,avatar:avatar,
+          cover:fx(v.cover),play:fx(v.play),hdplay:fx(v.hdplay||v.play),music:fx(v.music),
+          orig:`https://www.tiktok.com/@${uniqueId}/video/${v.video_id||v.id||''}`
+        }));
+        break;
+      }
+    }catch(e){}
+  }
+
+  if(!vids.length){
+    try{
+      const sr=await fetch('/api/tt_user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({unique_id:uniqueId})});
+      const sj=await sr.json();
+      if(sj.ok){
+        vids=sj.videos;
+        if(sj.profile){
+          document.getElementById('profName').innerText=sj.profile.nickname;
+          if(sj.profile.avatar)document.getElementById('profAvatar').src=sj.profile.avatar;
+          document.getElementById('profBio').innerText=sj.profile.signature||'';
+        }
+      }
+    }catch(e){}
+  }
+
+  pLdr.style.display='none';
+  if(vids.length)render2x2GridCards(vids,pGrid);
+  else pGrid.innerHTML='<p style="grid-column:1/-1;padding:30px;color:#94a3b8">এই প্রোফাইলের ভিডিও লোড করা যাচ্ছে না।</p>';
 }
 
 function closeProfile(){document.getElementById('ttProfileView').style.display='none'}
