@@ -1,9 +1,9 @@
 from flask import Flask, render_template, request, jsonify, Response, send_file
 from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor
 import yt_dlp
 import requests
 import tempfile
-import shutil
 import re
 import os
 
@@ -44,21 +44,25 @@ def fix_url(u):
         return ""
     return f"https://www.tikwm.com{u}" if u.startswith("/") else u
 
-def format_tikwm_video(v, fallback_title="AI Video"):
+def format_tikwm_video(v, fallback_title="AI TikTok Video"):
     sd = fix_url(v.get("play"))
     if not sd:
         return None
     author_obj = v.get("author") or {}
+    vid_id = str(v.get("video_id") or v.get("id") or "")
+    uid = author_obj.get("unique_id") or ""
+    orig_tt = f"https://www.tiktok.com/@{uid}/video/{vid_id}" if (uid and vid_id) else sd
     return {
-        "id": str(v.get("video_id") or v.get("id") or ""),
+        "id": vid_id,
         "title": v.get("title") or fallback_title,
         "author": author_obj.get("nickname") or "AI Creator",
-        "unique_id": author_obj.get("unique_id") or "",
+        "unique_id": uid,
         "avatar": fix_url(author_obj.get("avatar")),
         "cover": fix_url(v.get("cover") or v.get("origin_cover")),
         "play": sd,
         "hdplay": fix_url(v.get("hdplay") or sd),
         "music": fix_url(v.get("music")),
+        "orig": orig_tt,
         "source": "tiktok"
     }
 
@@ -97,39 +101,69 @@ def verify_tt():
     add_log("Failed TikTok Login", f"Tried: {pw}")
     return jsonify({"ok": False, "error": "❌ ভুল পাসওয়ার্ড!"})
 
+def resolve_single_tt(link, fallback_title):
+    try:
+        vr = requests.get("https://www.tikwm.com/api/", params={"url": link, "hd": 1}, timeout=6).json()
+        if vr.get("code") == 0 and vr.get("data"):
+            return format_tikwm_video(vr["data"], fallback_title)
+    except Exception:
+        pass
+    return None
+
+# শুধুমাত্র TikTok-এর AI ভিডিও সার্চ ও ফীড ইঞ্জিন (কোনো YouTube নেই)
 @app.route('/api/tt_feed', methods=['POST'])
 def tt_feed():
     raw_q = (request.json or {}).get('query', '').strip()
     if not raw_q:
-        search_q = "ai generated video viral"
+        search_q = "ai generated video"
     elif "ai" not in raw_q.lower():
-        search_q = f"{raw_q} ai generated"
+        search_q = f"{raw_q} ai"
     else:
         search_q = raw_q
 
-    add_log("AI Video Search", search_q)
+    add_log("TikTok AI Search", search_q)
     headers = {
-        "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36",
-        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
         "Referer": "https://www.tikwm.com/"
     }
     out = []
 
-    # ইঞ্জিন ১: TikWM Search
-    try:
-        r = requests.post("https://www.tikwm.com/api/feed/search", data={"keywords": search_q, "count": 16, "cursor": 0}, headers=headers, timeout=6).json()
-        for v in ((r.get("data") or {}).get("videos") or []):
-            item = format_tikwm_video(v, search_q)
-            if item:
-                out.append(item)
-    except Exception:
-        pass
+    # ইঞ্জিন ১: TikWM Feed Search (POST ও GET)
+    for method in ["POST", "GET"]:
+        if out:
+            break
+        try:
+            if method == "POST":
+                r = requests.post("https://www.tikwm.com/api/feed/search", data={"keywords": search_q, "count": 20, "cursor": 0}, headers=headers, timeout=8).json()
+            else:
+                r = requests.get("https://www.tikwm.com/api/feed/search", params={"keywords": search_q, "count": 20, "cursor": 0}, headers=headers, timeout=8).json()
+            for v in ((r.get("data") or {}).get("videos") or []):
+                item = format_tikwm_video(v, search_q)
+                if item:
+                    out.append(item)
+        except Exception:
+            pass
 
-    # ইঞ্জিন ২: TikWM AI Challenge Posts
+    # ইঞ্জিন ২: TikTok AI হ্যাশট্যাগ চ্যালেঞ্জ API
     if not out:
-        for tag in ["aivideo", "talkingfruit", "aigenerated", "aicat"]:
+        q_low = search_q.lower()
+        if "fruit" in q_low or "food" in q_low:
+            tags = ["talkingfruit", "aifruit", "aifood", "aivideo"]
+        elif "animal" in q_low or "cat" in q_low or "dog" in q_low:
+            tags = ["aicat", "aianimals", "aidog", "aivideo"]
+        elif "horror" in q_low or "ghost" in q_low:
+            tags = ["aihorror", "aistory", "scaryai", "aivideo"]
+        elif "movie" in q_low or "cinema" in q_low:
+            tags = ["aimovie", "aianimation", "aivideo"]
+        elif "funny" in q_low or "comedy" in q_low:
+            tags = ["aifunny", "aicomedy", "aivideo"]
+        else:
+            tags = ["aivideo", "aigenerated", "talkingfruit", "aiart"]
+
+        for tag in tags:
             try:
-                cr = requests.get("https://www.tikwm.com/api/challenge/posts", params={"challenge_name": tag, "count": 14, "cursor": 0}, headers=headers, timeout=5).json()
+                cr = requests.get("https://www.tikwm.com/api/challenge/posts", params={"challenge_name": tag, "count": 18, "cursor": 0}, headers=headers, timeout=7).json()
                 for v in ((cr.get("data") or {}).get("videos") or []):
                     item = format_tikwm_video(v, f"#{tag}")
                     if item:
@@ -139,114 +173,59 @@ def tt_feed():
             except Exception:
                 continue
 
-    # ইঞ্জিন ৩: YouTube AI Shorts Search
+    # ইঞ্জিন ৩: ওয়েব স্ক্র্যাপার থেকে আসল TikTok ভিডিও লিঙ্ক বের করে রিজলভ করা
     if not out:
-        try:
-            ydl_opts = {
-                'quiet': True,
-                'no_warnings': True,
-                'extract_flat': True,
-                'extractor_args': {'youtube': {'player_client': ['android', 'web']}}
-            }
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(f"ytsearch16:{search_q} shorts", download=False)
-                for e in (info.get('entries') or []):
-                    if e and e.get('id'):
-                        vid_id = e['id']
-                        ch_id = e.get('channel_id') or e.get('uploader_id') or ""
-                        ch_name = e.get('uploader') or e.get('channel') or "AI Creator"
-                        thumb = f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg"
-                        yt_url = f"https://www.youtube.com/watch?v={vid_id}"
-                        out.append({
-                            "id": vid_id,
-                            "title": e.get('title') or search_q,
-                            "author": ch_name,
-                            "unique_id": ch_id,
-                            "avatar": "https://cdn-icons-png.flaticon.com/512/4712/4712109.png",
-                            "cover": thumb,
-                            "play": yt_url,
-                            "hdplay": yt_url,
-                            "music": yt_url,
-                            "source": "youtube"
-                        })
-        except Exception:
-            pass
+        links = []
+        queries = [
+            ("POST", "https://html.duckduckgo.com/html/", {"q": f"site:tiktok.com/@ {search_q}"}),
+            ("GET", f"https://www.bing.com/search?q=site:tiktok.com/@+{requests.utils.quote(search_q)}", None),
+            ("GET", f"https://search.yahoo.com/search?p=site:tiktok.com/@+{requests.utils.quote(search_q)}", None)
+        ]
+        for m, u, d in queries:
+            try:
+                html = requests.post(u, data=d, headers=headers, timeout=7).text if m == "POST" else requests.get(u, headers=headers, timeout=7).text
+                found = list(dict.fromkeys(re.findall(r'https://www\.tiktok\.com/@[^/"&?]+/video/\d+', html)))
+                if found:
+                    links = found[:12]
+                    break
+            except Exception:
+                continue
+        if links:
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                res = list(ex.map(lambda l: resolve_single_tt(l, search_q), links))
+            out = [x for x in res if x]
 
     return jsonify({"ok": len(out) > 0, "videos": out})
 
-# ১০০% প্লে-যোগ্য কোয়ালিটি অপশন বের করা (Unsupported এরর বন্ধ করার জন্য)
-@app.route('/api/get_video_qualities', methods=['POST'])
-def get_video_qualities():
-    data = request.json or {}
-    source = data.get('source', 'tiktok')
-
-    if source == 'tiktok':
-        formats = []
-        if data.get('hdplay'):
-            formats.append({'type': 'mp4', 'label': '1080p Full HD (No Watermark)', 'url': data['hdplay'], 'orig': data['hdplay']})
-        if data.get('play'):
-            formats.append({'type': 'mp4', 'label': '720p HD (No Watermark)', 'url': data['play'], 'orig': data['play']})
-        if data.get('music'):
-            formats.append({'type': 'mp3', 'label': 'MP3 Original Audio', 'url': data['music'], 'orig': data['music']})
-        return jsonify({"ok": True, "formats": formats})
-
-    url = data.get('url', '')
-    formats = []
-    # সরাসরি সার্ভার-সাইড yt-dlp ডাউনলোড টোকেন পাঠানো যাতে আসল প্লে-যোগ্য MP4/M4A ফাইল নামবে
-    for q, lbl in [("1080", "1080p Full HD MP4"), ("720", "720p HD MP4"), ("480", "480p Standard MP4"), ("360", "360p Data Saver MP4")]:
-        formats.append({'type': 'mp4', 'label': lbl, 'url': url, 'orig': url, 'q': q})
-    formats.append({'type': 'mp3', 'label': 'MP3 / M4A High Quality Audio', 'url': url, 'orig': url, 'q': 'audio'})
-    return jsonify({"ok": True, "formats": formats})
-
+# TikTok ক্রিয়েটরের প্রোফাইল ও তার ছাড়া সব ভিডিও লোড করা
 @app.route('/api/tt_user', methods=['POST'])
 def tt_user():
-    data = request.json or {}
-    unique_id = data.get('unique_id', '').strip().lstrip('@')
-    source = data.get('source', 'tiktok')
-    nickname = data.get('nickname', unique_id)
-    add_log("Viewed Creator Profile", f"{nickname} ({unique_id})")
-
-    if source == 'youtube' or unique_id.startswith('UC'):
-        try:
-            ydl_opts = {'quiet': True, 'no_warnings': True, 'extract_flat': True}
-            ch_url = f"https://www.youtube.com/channel/{unique_id}/shorts" if unique_id.startswith('UC') else f"https://www.youtube.com/{unique_id}/shorts"
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(ch_url, download=False)
-                videos = []
-                for e in (info.get('entries') or [])[:16]:
-                    if e and e.get('id'):
-                        vid_id = e['id']
-                        yt_url = f"https://www.youtube.com/watch?v={vid_id}"
-                        videos.append({
-                            "id": vid_id,
-                            "title": e.get('title') or "AI Short",
-                            "author": nickname,
-                            "unique_id": unique_id,
-                            "avatar": "https://cdn-icons-png.flaticon.com/512/4712/4712109.png",
-                            "cover": f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg",
-                            "play": yt_url,
-                            "hdplay": yt_url,
-                            "music": yt_url,
-                            "source": "youtube"
-                        })
-                return jsonify({
-                    "ok": len(videos) > 0,
-                    "profile": {"nickname": nickname, "unique_id": unique_id, "avatar": "https://cdn-icons-png.flaticon.com/512/4712/4712109.png", "signature": "AI Video Creator Channel"},
-                    "videos": videos
-                })
-        except Exception:
-            return jsonify({"ok": False})
-
-    headers = {"User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36", "Referer": "https://www.tikwm.com/"}
+    unique_id = (request.json or {}).get('unique_id', '').strip().lstrip('@')
+    if not unique_id:
+        return jsonify({"ok": False, "error": "Invalid user"})
+    add_log("Viewed TikTok Profile", f"@{unique_id}")
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36",
+        "Referer": "https://www.tikwm.com/"
+    }
     try:
-        ur = requests.get("https://www.tikwm.com/api/user/posts", params={"unique_id": unique_id, "count": 20, "cursor": 0}, headers=headers, timeout=8).json()
+        ur = requests.get("https://www.tikwm.com/api/user/posts", params={"unique_id": unique_id, "count": 20, "cursor": 0}, headers=headers, timeout=10).json()
         vids_raw = (ur.get("data") or {}).get("videos") or []
         videos = [format_tikwm_video(v, unique_id) for v in vids_raw if format_tikwm_video(v, unique_id)]
-        return jsonify({
-            "ok": len(videos) > 0,
-            "profile": {"nickname": nickname, "unique_id": unique_id, "avatar": videos[0]["avatar"] if videos else "", "signature": "AI Video Creator"},
-            "videos": videos
-        })
+        prof = {"nickname": unique_id, "unique_id": unique_id, "avatar": videos[0]["avatar"] if videos else "", "signature": "TikTok AI Creator"}
+        try:
+            ir = requests.get("https://www.tikwm.com/api/user/info", params={"unique_id": unique_id}, headers=headers, timeout=5).json()
+            u_data = (ir.get("data") or {}).get("user") or {}
+            st_data = (ir.get("data") or {}).get("stats") or {}
+            if u_data:
+                prof["nickname"] = u_data.get("nickname") or prof["nickname"]
+                prof["avatar"] = fix_url(u_data.get("avatarLarger") or u_data.get("avatarMedium")) or prof["avatar"]
+                prof["signature"] = u_data.get("signature") or "TikTok AI Creator"
+                prof["followers"] = st_data.get("followerCount", 0)
+                prof["likes"] = st_data.get("heartCount", 0)
+        except Exception:
+            pass
+        return jsonify({"ok": len(videos) > 0, "profile": prof, "videos": videos})
     except Exception:
         return jsonify({"ok": False})
 
@@ -375,7 +354,7 @@ def get_formats():
     except Exception:
         return jsonify({'error': '⚠️ এই ভিডিওটি প্রাইভেট বা সাময়িকভাবে ব্লক করা আছে। অন্য পাবলিক লিঙ্ক দিয়ে দেখুন।'}), 500
 
-# ১০০% প্লে-যোগ্য ফাইল ডাউনলোড ইঞ্জিন (Unsupported ফাইল এরর সম্পূর্ণ বন্ধ!)
+# ১০০% প্লে-যোগ্য ফাইল ডাউনলোড ইঞ্জিন (Unsupported এরর বন্ধ করার জন্য)
 @app.route('/download')
 def download():
     media_url = request.args.get('url', '')
@@ -388,16 +367,14 @@ def download():
     safe_title = "".join([c for c in raw_title if c.isalnum() or c in (' ', '-', '_')]).strip()[:50] or "debjit_media"
     headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
-        'Referer': 'https://www.tiktok.com/' if 'tiktok' in media_url or 'tikwm' in media_url else 'https://www.youtube.com/'
+        'Referer': 'https://www.tiktok.com/'
     }
 
-    # ১. যদি সরাসরি মিডিয়া লিঙ্ক হয় (YouTube পেজ লিঙ্ক নয়), তবে আগে আসল ভিডিও/অডিও কি না যাচাই করে স্ট্রিম করা
     if media_url and "youtube.com/watch" not in media_url and "youtu.be/" not in media_url:
         try:
             r = requests.get(media_url, headers=headers, stream=True, timeout=15)
             ctype = r.headers.get('Content-Type', '').lower()
             clen = int(r.headers.get('Content-Length', 0))
-            # HTML বা খালি ফাইল হলে স্কিপ করে yt-dlp ব্যাকআপে যাবে (যাতে Unsupported ফাইল না নামে!)
             if r.status_code in [200, 206] and 'text/html' not in ctype and (clen == 0 or clen > 8000):
                 ext = "m4a" if ("mp4" in ctype or "m4a" in ctype) and req_type == "mp3" else ("mp3" if req_type == "mp3" else "mp4")
                 mime = "audio/mp4" if ext == "m4a" else ("audio/mpeg" if ext == "mp3" else "video/mp4")
@@ -408,7 +385,6 @@ def download():
         except Exception:
             pass
 
-    # ২. yt-dlp দিয়ে সরাসরি আসল প্লে-যোগ্য ফাইল ডাউনলোড করে পাঠানো (YouTube / FB / Insta / TikTok সব সাইটে কাজ করবে)
     tmp_dir = tempfile.mkdtemp()
     try:
         out_tmpl = os.path.join(tmp_dir, "media.%(ext)s")
@@ -438,7 +414,7 @@ def download():
     except Exception:
         pass
 
-    return "⚠️ এই ভিডিওটি সাময়িকভাবে ডাউনলোড করা যাচ্ছে না। অন্য কোয়ালিটি বা অন্য ভিডিও চেষ্টা করুন।", 400
+    return "⚠️ এই ভিডিওটি সাময়িকভাবে ডাউনলোড করা যাচ্ছে না। অন্য ভিডিও চেষ্টা করুন।", 400
 
 if __name__ == '__main__':
     app.run(debug=False, host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
