@@ -9,7 +9,6 @@ app = Flask(__name__)
 
 ADMIN_PASS = "8617809014"
 
-# সার্ভার মেমোরিতে লাইভ কনফিগারেশন ও ইউজার অ্যাক্টিভিটি লগ
 SITE_CONFIG = {
     "app_title": "⚡ Deb Web Downloader",
     "badge_text": "👑 WITH TIKTOK PRIME",
@@ -25,7 +24,7 @@ ACTIVITY_LOGS = []
 def add_log(action, detail=""):
     ip = request.headers.get('X-Forwarded-For', request.remote_addr or 'Unknown').split(',')[0].strip()
     ua = request.headers.get('User-Agent', '')
-    device = "Mobile" if "Mobile" in ua or "Android" in ua or "iPhone" in ua else "PC"
+    device = "Mobile" if any(x in ua for x in ["Mobile", "Android", "iPhone"]) else "PC"
     ACTIVITY_LOGS.insert(0, {
         "time": datetime.now().strftime("%d %b, %I:%M %p"),
         "ip": ip,
@@ -35,6 +34,11 @@ def add_log(action, detail=""):
     })
     if len(ACTIVITY_LOGS) > 100:
         ACTIVITY_LOGS.pop()
+
+def fix_url(u):
+    if not u:
+        return ""
+    return f"https://www.tikwm.com{u}" if u.startswith("/") else u
 
 MANIFEST_JSON = """{
   "name": "Deb Web Downloader",
@@ -60,19 +64,6 @@ def manifest():
 def sw():
     return Response("self.addEventListener('fetch', function(e) {});", mimetype='application/javascript')
 
-# লাইভ কনফিগারেশন চেক API
-@app.route('/api/config')
-def get_config():
-    return jsonify({
-        "app_title": SITE_CONFIG["app_title"],
-        "badge_text": SITE_CONFIG["badge_text"],
-        "subtitle": SITE_CONFIG["subtitle"],
-        "notice": SITE_CONFIG["notice"],
-        "tt_enabled": SITE_CONFIG["tt_enabled"],
-        "maintenance": SITE_CONFIG["maintenance"]
-    })
-
-# TikTok পাসওয়ার্ড যাচাই
 @app.route('/api/verify_tt', methods=['POST'])
 def verify_tt():
     pw = (request.json or {}).get('password', '').strip()
@@ -84,7 +75,40 @@ def verify_tt():
     add_log("Failed TikTok Login", f"Tried: {pw}")
     return jsonify({"ok": False, "error": "❌ ভুল পাসওয়ার্ড!"})
 
-# অ্যাডমিন লগইন ও সব তথ্য দেখা
+@app.route('/api/tt_feed', methods=['POST'])
+def tt_feed():
+    q = (request.json or {}).get('query', '').strip()
+    if q:
+        add_log("TikTok Search", q)
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "application/json"
+    }
+    try:
+        if q:
+            r = requests.post("https://www.tikwm.com/api/feed/search", data={"keywords": q, "count": 15, "cursor": 0}, headers=headers, timeout=12).json()
+            vids = (r.get("data") or {}).get("videos", [])
+        else:
+            r = requests.post("https://www.tikwm.com/api/feed/list", data={"region": "US", "count": 15}, headers=headers, timeout=12).json()
+            vids = r.get("data") or []
+
+        out = []
+        for v in vids:
+            sd = fix_url(v.get("play"))
+            hd = fix_url(v.get("hdplay") or v.get("play"))
+            if sd:
+                out.append({
+                    "title": v.get("title") or "TikTok Video",
+                    "author": (v.get("author") or {}).get("nickname", "Creator"),
+                    "cover": fix_url(v.get("cover")),
+                    "play": sd,
+                    "hdplay": hd,
+                    "music": fix_url(v.get("music"))
+                })
+        return jsonify({"ok": True, "videos": out})
+    except Exception:
+        return jsonify({"ok": False, "videos": []})
+
 @app.route('/api/admin/data', methods=['POST'])
 def admin_data():
     pw = (request.json or {}).get('password', '').strip()
@@ -92,7 +116,6 @@ def admin_data():
         return jsonify({"ok": False, "error": "❌ ভুল অ্যাডমিন পাসওয়ার্ড!"}), 403
     return jsonify({"ok": True, "config": SITE_CONFIG, "logs": ACTIVITY_LOGS})
 
-# অ্যাডমিন সেটিংস আপডেট করা
 @app.route('/api/admin/update', methods=['POST'])
 def admin_update():
     data = request.json or {}
@@ -100,7 +123,7 @@ def admin_update():
         return jsonify({"ok": False, "error": "Unauthorized"}), 403
     new_cfg = data.get('config', {})
     for k in ["app_title", "badge_text", "subtitle", "notice", "tt_pass"]:
-        if k in new_cfg and str(new_cfg[k]).strip() != "" or k == "notice":
+        if k in new_cfg and (str(new_cfg[k]).strip() != "" or k == "notice"):
             SITE_CONFIG[k] = str(new_cfg.get(k, "")).strip()
     if "tt_enabled" in new_cfg:
         SITE_CONFIG["tt_enabled"] = bool(new_cfg["tt_enabled"])
@@ -109,7 +132,6 @@ def admin_update():
     add_log("Admin Update", "Updated site settings")
     return jsonify({"ok": True, "config": SITE_CONFIG})
 
-# অ্যাডমিন লগ ক্লিয়ার করা
 @app.route('/api/admin/clear_logs', methods=['POST'])
 def clear_logs():
     if (request.json or {}).get('password') != ADMIN_PASS:
@@ -117,7 +139,6 @@ def clear_logs():
     ACTIVITY_LOGS.clear()
     return jsonify({"ok": True})
 
-# ব্রাউজার থেকে TikTok সার্চ/ডাউনলোড লগ সেভ করার রুট
 @app.route('/api/log_event', methods=['POST'])
 def log_event():
     d = request.json or {}
@@ -221,4 +242,3 @@ def download():
 
 if __name__ == '__main__':
     app.run(debug=False, host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
-  
