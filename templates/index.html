@@ -277,6 +277,8 @@ const fx=u=>u&&u.startsWith('/')?'https://www.tikwm.com'+u:u;
 const pImg=u=>u?'/proxy_img?url='+encodeURIComponent(u):'https://cdn-icons-png.flaticon.com/512/724/724933.png';
 const pAv=u=>u?'/proxy_img?url='+encodeURIComponent(u):'https://cdn-icons-png.flaticon.com/512/149/149071.png';
 const THIRTY_MINS=30*60*1000;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FALLBACK_IMG='https://cdn-icons-png.flaticon.com/512/149/149071.png';
 let currentAdminPass="",currentWatchVideo=null;
 
 function openM(id){if(id==='hMod')renderH();document.getElementById(id).style.display='flex'}
@@ -314,19 +316,21 @@ function render2x2GridCards(vids,container){
   container.innerHTML='';
   vids.forEach(v=>{
     const card=document.createElement('div');card.className='tt-card';
-    const av=pAv(v.avatar);
     card.innerHTML=`
-      <img src="${pImg(v.cover)}" alt="">
+      <img class="cv" alt="">
       <div class="ai-badge">🤖 TikTok AI</div>
       <div class="tt-grad">
-        <div class="tt-ctitle">${v.title}</div>
-        <div class="tt-author-row" id="profBtn">
-          <img src="${av}" alt="">
-          <span class="tt-cauthor">@${v.unique_id||v.author}</span>
+        <div class="tt-ctitle">${esc(v.title)}</div>
+        <div class="tt-author-row prof-btn">
+          <img class="av" alt="">
+          <span class="tt-cauthor">@${esc(v.unique_id||v.author)}</span>
         </div>
       </div>`;
+    const cv=card.querySelector('img.cv'),av=card.querySelector('img.av');
+    cv.src=pImg(v.cover);cv.onerror=()=>{cv.onerror=null;if(v.cover)cv.src=v.cover};
+    av.src=pAv(v.avatar);av.onerror=()=>{av.onerror=null;av.src=FALLBACK_IMG};
     card.onclick=(e)=>{
-      if(e.target.closest('#profBtn')&&v.unique_id){
+      if(e.target.closest('.prof-btn')&&v.unique_id){
         e.stopPropagation();
         openCreatorProfile(v.unique_id,v.author,v.avatar);
       }else{
@@ -340,7 +344,7 @@ function render2x2GridCards(vids,container){
 // সরাসরি Render সার্ভার থেকে TikTok অফিশিয়াল মোবাইল API কল করা (ভারতের ব্লক এড়াতে)
 async function loadTT(){
   const rawQ=document.getElementById('ttQ').value.trim();
-  const searchQ=!rawQ?'ai generated video':(rawQ.toLowerCase().includes('ai')?rawQ:`${rawQ} ai`);
+  const searchQ=!rawQ?'ai generated video':(/^https?:/i.test(rawQ)||rawQ.toLowerCase().includes('ai')?rawQ:`${rawQ} ai`);
   const ldr=document.getElementById('ttLdr'),grid=document.getElementById('ttGrid');
   ldr.style.display='block';grid.innerHTML='';
 
@@ -352,9 +356,10 @@ async function loadTT(){
       render2x2GridCards(sj.videos,grid);
       return;
     }
-  }catch(e){ldr.style.display='none'}
+    window._dbg=(sj.debug||[]).join(' | ');
+  }catch(e){ldr.style.display='none';window._dbg='Server error: '+e}
 
-  grid.innerHTML=`<div style="grid-column:1/-1;padding:40px 20px;text-align:center"><p style="color:#fb7185;margin-bottom:12px">⚠️ TikTok সার্ভার থেকে রেসপন্স আসতে দেরি হচ্ছে।</p><button type="button" class="tt-sbtn" onclick="loadTT()">🔄 আবার চেষ্টা করুন</button></div>`;
+  grid.innerHTML=`<div style="grid-column:1/-1;padding:40px 20px;text-align:center"><p style="color:#fb7185;margin-bottom:12px">⚠️ TikTok সার্ভার থেকে রেসপন্স আসতে দেরি হচ্ছে।</p><p style="color:#64748b;font-size:10.5px;margin-bottom:12px;word-break:break-all">${esc(window._dbg||'')}</p><button type="button" class="tt-sbtn" onclick="loadTT()">🔄 আবার চেষ্টা করুন</button></div>`;
 }
 
 function openFullPlayer(v){
@@ -449,7 +454,7 @@ function renderAdminPanel(d){
   document.getElementById('cfgTtEn').checked=c.tt_enabled;
   document.getElementById('cfgMaint').checked=c.maintenance;
   document.getElementById('logCount').innerText=d.logs.length;
-  document.getElementById('admLogs').innerHTML=d.logs.length?d.logs.map(l=>`<div class="log-item"><div style="display:flex;justify-content:space-between;color:#38bdf8;font-weight:700"><span>${l.action} (${l.device})</span><span style="color:#94a3b8">${l.time}</span></div><div style="color:#e2e8f0;margin-top:2px;word-break:break-all">${l.detail}</div><div style="color:#64748b;font-size:10px;margin-top:2px">IP: ${l.ip}</div></div>`).join(''):'<p style="color:#64748b;font-size:12px">কোনো লগ নেই।</p>';
+  document.getElementById('admLogs').innerHTML=d.logs.length?d.logs.map(l=>`<div class="log-item"><div style="display:flex;justify-content:space-between;color:#38bdf8;font-weight:700"><span>${esc(l.action)} (${esc(l.device)})</span><span style="color:#94a3b8">${esc(l.time)}</span></div><div style="color:#e2e8f0;margin-top:2px;word-break:break-all">${esc(l.detail)}</div><div style="color:#64748b;font-size:10px;margin-top:2px">IP: ${esc(l.ip)}</div></div>`).join(''):'<p style="color:#64748b;font-size:12px">কোনো লগ নেই।</p>';
 }
 async function saveAdminCfg(){
   const cfg={
@@ -483,7 +488,15 @@ async function saveAdminCfg(){
 async function clearAdminLogs(){await fetch('/api/admin/clear_logs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:currentAdminPass})});refreshAdmin()}
 
 function saveH(u,t){let h=JSON.parse(localStorage.getItem('deb_h')||'[]').filter(x=>x.u!==u);h.unshift({u,t:t||'Video'});localStorage.setItem('deb_h',JSON.stringify(h.slice(0,20)))}
-function renderH(){const h=JSON.parse(localStorage.getItem('deb_h')||'[]');document.getElementById('hList').innerHTML=h.length?h.map(x=>`<div style="background:#020617;padding:8px;border-radius:10px;margin-bottom:6px;cursor:pointer" onclick="closeM('hMod');document.getElementById('urlIn').value='${x.u}';getVid()"><div style="font-size:12px;font-weight:700">${x.t}</div><div style="font-size:11px;color:#38bdf8;overflow:hidden;text-overflow:ellipsis">${x.u}</div></div>`).join(''):'<p style="color:#64748b;font-size:13px">কোনো হিস্টরি নেই</p>'}
+function renderH(){
+  const h=JSON.parse(localStorage.getItem('deb_h')||'[]');
+  document.getElementById('hList').innerHTML=h.length?h.map((x,i)=>`<div style="background:#020617;padding:8px;border-radius:10px;margin-bottom:6px;cursor:pointer" onclick="pickH(${i})"><div style="font-size:12px;font-weight:700">${esc(x.t)}</div><div style="font-size:11px;color:#38bdf8;overflow:hidden;text-overflow:ellipsis">${esc(x.u)}</div></div>`).join(''):'<p style="color:#64748b;font-size:13px">কোনো হিস্টরি নেই</p>';
+}
+function pickH(i){
+  const h=JSON.parse(localStorage.getItem('deb_h')||'[]');
+  if(!h[i])return;
+  closeM('hMod');document.getElementById('urlIn').value=h[i].u;getVid();
+}
 function showRes(u,t,th,fm){
   saveH(u,t);document.getElementById('tt').innerText=t||'Media';document.getElementById('th').src=th||'https://cdn-icons-png.flaticon.com/512/724/724933.png';
   document.getElementById('qList').innerHTML=fm.map(i=>`<a class="qrow" href="/download?type=${i.type}&url=${encodeURIComponent(i.url)}&orig=${encodeURIComponent(i.orig||u)}&q=${i.q||'720'}&title=${encodeURIComponent(t||'media')}"><span>${i.type==='mp3'?'🎵':'🎬'} <b>${i.label}</b></span><span class="dl">⬇️ Download</span></a>`).join('');
