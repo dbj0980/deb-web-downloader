@@ -91,34 +91,65 @@
     </div>
     <div class="footer">Designed & Owned by <strong>DEBJIT BISWAS</strong></div>
 </div>
+
 <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
     function toggleClear() { document.getElementById('clearBtn').style.display = document.getElementById('videoUrl').value ? 'block' : 'none'; }
     function clearInput() { document.getElementById('videoUrl').value = ''; toggleClear(); document.getElementById('result').style.display = 'none'; document.getElementById('errorMsg').style.display = 'none'; }
+
     window.addEventListener('DOMContentLoaded', () => {
         const p = new URLSearchParams(window.location.search);
         const m = (p.get('url') || p.get('text') || '').match(/https?:\/\/[^\s]+/);
         if (m) { document.getElementById('videoUrl').value = m[0]; toggleClear(); fetchFormats(); }
     });
+
+    function showResults(title, thumb, formats) {
+        const list = document.getElementById('qualityList');
+        document.getElementById('videoTitle').innerText = title || 'Debjit_Media';
+        document.getElementById('videoThumb').src = thumb || 'https://cdn-icons-png.flaticon.com/512/724/724933.png';
+        list.innerHTML = "";
+        const t = encodeURIComponent(title || 'Debjit_Media');
+        formats.forEach(i => {
+            list.innerHTML += `<a class="q-row" href="/download?type=${i.type}&url=${encodeURIComponent(i.url)}&title=${t}"><div class="q-info"><span class="tag ${i.type==='mp3'?'tag-mp3':'tag-mp4'}">${i.type==='mp3'?'🎵':'🎬'} ${i.label}</span><span class="size-text">${i.size}</span></div><span class="dl-pill">⬇️ Download</span></a>`;
+        });
+        document.getElementById('result').style.display = "block";
+    }
+
     async function fetchFormats() {
-        const url = document.getElementById('videoUrl').value.trim();
-        const loader = document.getElementById('loader'), result = document.getElementById('result'), err = document.getElementById('errorMsg'), list = document.getElementById('qualityList');
-        if (!url) { err.innerText = "⚠️ দয়া করে আগে একটি লিঙ্ক পেস্ট করুন স্যার!"; err.style.display = "block"; return; }
+        const raw = document.getElementById('videoUrl').value.trim();
+        const match = raw.match(/https?:\/\/[^\s]+/);
+        const loader = document.getElementById('loader'), result = document.getElementById('result'), err = document.getElementById('errorMsg');
+
+        if (!match) { err.innerText = "⚠️ দয়া করে আগে একটি সঠিক লিঙ্ক পেস্ট করুন স্যার!"; err.style.display = "block"; return; }
+        const url = match[0];
+
         err.style.display = "none"; result.style.display = "none"; loader.style.display = "block";
+
+        // ১. TikTok হলে সরাসরি ব্রাউজার থেকেই API কল করা (কোনো সার্ভার ব্লক হবে না!)
+        if (url.includes("tiktok.com")) {
+            try {
+                const ttRes = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`);
+                const ttJson = await ttRes.json();
+                if (ttJson.code === 0 && ttJson.data) {
+                    loader.style.display = "none";
+                    const d = ttJson.data;
+                    const fixUrl = (u) => u && u.startsWith('/') ? `https://www.tikwm.com${u}` : u;
+                    let formats = [];
+                    if (d.hdplay) formats.push({type: 'mp4', label: '1080p Full HD (No Watermark)', size: 'Ultra HD', url: fixUrl(d.hdplay)});
+                    if (d.play) formats.push({type: 'mp4', label: '720p HD (No Watermark)', size: 'Standard HD', url: fixUrl(d.play)});
+                    if (d.music) formats.push({type: 'mp3', label: 'MP3 Audio', size: 'Original Sound', url: fixUrl(d.music)});
+                    showResults(d.title || 'TikTok HD Video', fixUrl(d.cover), formats);
+                    return;
+                }
+            } catch (e) {}
+        }
+
+        // ২. অন্যান্য প্ল্যাটফর্ম বা ব্যাকআপের জন্য সার্ভার ব্যবহার
         try {
             const res = await fetch('/get_formats', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url}) });
             const data = await res.json(); loader.style.display = "none";
             if (data.error) { err.innerText = data.error; err.style.display = "block"; }
-            else {
-                document.getElementById('videoTitle').innerText = data.title;
-                document.getElementById('videoThumb').src = data.thumbnail || 'https://cdn-icons-png.flaticon.com/512/724/724933.png';
-                list.innerHTML = "";
-                const t = encodeURIComponent(data.title);
-                data.formats.forEach(i => {
-                    list.innerHTML += `<a class="q-row" href="/download?type=${i.type}&url=${encodeURIComponent(i.url)}&title=${t}"><div class="q-info"><span class="tag ${i.type==='mp3'?'tag-mp3':'tag-mp4'}">${i.type==='mp3'?'🎵':'🎬'} ${i.label}</span><span class="size-text">${i.size}</span></div><span class="dl-pill">⬇️ Download</span></a>`;
-                });
-                result.style.display = "block";
-            }
+            else { showResults(data.title, data.thumbnail, data.formats); }
         } catch (e) { loader.style.display = "none"; err.innerText = "⚠️ সার্ভারের সাথে সংযোগ করা যাচ্ছে না!"; err.style.display = "block"; }
     }
 </script>
