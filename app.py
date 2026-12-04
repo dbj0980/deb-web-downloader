@@ -4,7 +4,6 @@ from concurrent.futures import ThreadPoolExecutor
 import yt_dlp
 import requests
 import tempfile
-import random
 import re
 import os
 
@@ -103,7 +102,7 @@ def verify_tt():
     return jsonify({"ok": False, "error": "❌ ভুল পাসওয়ার্ড!"})
 
 def resolve_single_tt(link, fallback_title="AI TikTok Video"):
-    # ১. TikWM Single Video API (Cloud IP-তেও কাজ করে)
+    # ১. TikWM Single Video API
     try:
         vr = requests.get("https://www.tikwm.com/api/", params={"url": link, "hd": 1}, timeout=6).json()
         if vr.get("code") == 0 and vr.get("data"):
@@ -112,7 +111,7 @@ def resolve_single_tt(link, fallback_title="AI TikTok Video"):
                 return item
     except Exception:
         pass
-    # ২. ব্যাকআপ হিসেবে yt-dlp দিয়ে সরাসরি TikTok ভিডিও তথ্য নেওয়া
+    # ২. yt-dlp দিয়ে সরাসরি TikTok ভিডিও তথ্য নেওয়া
     try:
         ydl_opts = {'quiet': True, 'no_warnings': True}
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -136,36 +135,7 @@ def resolve_single_tt(link, fallback_title="AI TikTok Video"):
         pass
     return None
 
-def extract_tiktok_links_from_web(query):
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-        "Accept-Language": "en-US,en;q=0.9"
-    }
-    found_links = []
-    # ওয়েব সার্চ থেকে সরাসরি TikTok ভিডিও লিঙ্ক খুঁজে বের করা
-    engines = [
-        ("GET", f"https://www.bing.com/search?q=site:tiktok.com/@+{requests.utils.quote(query)}&count=25", None),
-        ("POST", "https://html.duckduckgo.com/html/", {"q": f"site:tiktok.com/@ {query}"}),
-        ("GET", f"https://search.yahoo.com/search?p=site:tiktok.com/@+{requests.utils.quote(query)}", None),
-        ("GET", f"https://www.mojeek.com/search?q=site%3Atiktok.com+{requests.utils.quote(query)}", None)
-    ]
-    for method, url, data in engines:
-        try:
-            resp = requests.post(url, data=data, headers=headers, timeout=7) if method == "POST" else requests.get(url, headers=headers, timeout=7)
-            html = resp.text
-            # সাধারণ ও এনকোডেড উভয় ধরনের TikTok ভিডিও লিঙ্ক ধরা
-            raw_matches = re.findall(r'https?://(?:www\.|vm\.|m\.)?tiktok\.com/@[a-zA-Z0-9_.-]+/video/\d+', html)
-            encoded_matches = re.findall(r'https%3A%2F%2Fwww\.tiktok\.com%2F%40[a-zA-Z0-9_.-]+%2Fvideo%2F\d+', html)
-            decoded = [requests.utils.unquote(x) for x in encoded_matches]
-            combined = list(dict.fromkeys(raw_matches + decoded))
-            if combined:
-                found_links = combined[:14]
-                break
-        except Exception:
-            continue
-    return found_links
-
-# ১০০% কার্যকরী TikTok AI ভিডিও সার্চ ও ফীড ইঞ্জিন
+# অপ্রতিরোধ্য TikTok AI সার্চ ইঞ্জিন (TikWM + Reddit TikTok Index + Web Search)
 @app.route('/api/tt_feed', methods=['POST'])
 def tt_feed():
     raw_q = (request.json or {}).get('query', '').strip()
@@ -174,46 +144,81 @@ def tt_feed():
         return jsonify({"ok": bool(item), "videos": [item] if item else []})
 
     if not raw_q:
-        search_q = "ai generated video tiktok"
+        search_q = "ai generated video"
     elif "ai" not in raw_q.lower():
-        search_q = f"{raw_q} ai tiktok"
+        search_q = f"{raw_q} ai"
     else:
-        search_q = f"{raw_q} tiktok"
+        search_q = raw_q
 
     add_log("TikTok AI Search", search_q)
     out = []
+    web_headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/html, */*"
+    }
 
-    # ধাপ ১: ওয়েব সার্চ ইঞ্জিন থেকে আসল TikTok ভিডিও লিঙ্ক খুঁজে বের করে প্যারালালভাবে রিজলভ করা
-    links = extract_tiktok_links_from_web(search_q)
-    if links:
-        with ThreadPoolExecutor(max_workers=7) as ex:
-            results = list(ex.map(lambda l: resolve_single_tt(l, raw_q or "AI TikTok Video"), links))
-        out = [r for r in results if r]
+    # ইঞ্জিন ১: TikWM Search (POST & GET)
+    for method in ["POST", "GET"]:
+        if out:
+            break
+        try:
+            if method == "POST":
+                r = requests.post("https://www.tikwm.com/api/feed/search", data={"keywords": search_q, "count": 20, "cursor": 0}, headers=web_headers, timeout=6).json()
+            else:
+                r = requests.get("https://www.tikwm.com/api/feed/search", params={"keywords": search_q, "count": 20, "cursor": 0}, headers=web_headers, timeout=6).json()
+            for v in ((r.get("data") or {}).get("videos") or []):
+                item = format_tikwm_video(v, search_q)
+                if item:
+                    out.append(item)
+        except Exception:
+            pass
 
-    # ধাপ ২: যদি সার্চ ইঞ্জিন কম রেজাল্ট দেয়, তবে TikTok-এর জনপ্রিয় AI ক্রিয়েটর প্রোফাইল থেকে সরাসরি পোস্ট আনা
-    if len(out) < 4:
-        q_low = search_q.lower()
-        if "fruit" in q_low or "food" in q_low:
-            creators = ["talkingfruit", "fruit.ai", "ai.fruits", "aifoodie"]
-        elif "animal" in q_low or "cat" in q_low or "dog" in q_low:
-            creators = ["aicatvideos", "aianimals", "cutecatai", "aivideo"]
-        elif "horror" in q_low or "ghost" in q_low:
-            creators = ["aihorrorstories", "scaryai", "ai.horror", "aivideo"]
-        else:
-            creators = ["talkingfruit", "aivideo", "aigenerated", "ai.art.video"]
+    # ইঞ্জিন ২: Reddit JSON Search API (কখনোই ব্লক হয় না—আসল tiktok.com/@user/video/id লিঙ্ক তুলে আনে)
+    if not out:
+        try:
+            rd_url = f"https://www.reddit.com/search.json?q=site%3Atiktok.com+{requests.utils.quote(search_q)}&sort=relevance&limit=25"
+            rd_headers = {"User-Agent": "Mozilla/5.0 (compatible; DebDownloaderBot/1.0)"}
+            rd = requests.get(rd_url, headers=rd_headers, timeout=8).json()
+            links = []
+            for post in ((rd.get("data") or {}).get("children") or []):
+                pdata = post.get("data") or {}
+                u = pdata.get("url") or ""
+                if "tiktok.com/" in u and "/video/" in u:
+                    clean_u = u.split("?")[0]
+                    if clean_u not in links:
+                        links.append(clean_u)
+            if links:
+                with ThreadPoolExecutor(max_workers=6) as ex:
+                    res = list(ex.map(lambda l: resolve_single_tt(l, search_q), links[:12]))
+                out = [x for x in res if x]
+        except Exception:
+            pass
 
-        headers = {"User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36", "Referer": "https://www.tikwm.com/"}
-        for handle in creators:
+    # ইঞ্জিন ৩: ওয়েব সার্চ (Bing + DuckDuckGo + Yahoo) থেকে TikTok লিঙ্ক বের করা
+    if not out:
+        links = []
+        engines = [
+            ("GET", f"https://www.bing.com/search?q=site:tiktok.com/@+{requests.utils.quote(search_q + ' tiktok')}&count=25", None),
+            ("POST", "https://html.duckduckgo.com/html/", {"q": f"site:tiktok.com/@ {search_q}"}),
+            ("GET", f"https://search.yahoo.com/search?p=site:tiktok.com/@+{requests.utils.quote(search_q)}", None)
+        ]
+        for method, url, data in engines:
             try:
-                ur = requests.get("https://www.tikwm.com/api/user/posts", params={"unique_id": handle, "count": 12, "cursor": 0}, headers=headers, timeout=6).json()
-                for v in ((ur.get("data") or {}).get("videos") or []):
-                    item = format_tikwm_video(v, raw_q or "AI TikTok")
-                    if item and not any(x["id"] == item["id"] for x in out):
-                        out.append(item)
-                if len(out) >= 8:
+                resp = requests.post(url, data=data, headers=web_headers, timeout=7) if method == "POST" else requests.get(url, headers=web_headers, timeout=7)
+                html = resp.text
+                raw_matches = re.findall(r'https?://(?:www\.|vm\.|m\.)?tiktok\.com/@[a-zA-Z0-9_.-]+/video/\d+', html)
+                encoded_matches = re.findall(r'https%3A%2F%2Fwww\.tiktok\.com%2F%40[a-zA-Z0-9_.-]+%2Fvideo%2F\d+', html)
+                decoded = [requests.utils.unquote(x) for x in encoded_matches]
+                combined = list(dict.fromkeys(raw_matches + decoded))
+                if combined:
+                    links = combined[:12]
                     break
             except Exception:
                 continue
+        if links:
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                res = list(ex.map(lambda l: resolve_single_tt(l, search_q), links))
+            out = [x for x in res if x]
 
     return jsonify({"ok": len(out) > 0, "videos": out})
 
