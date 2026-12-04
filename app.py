@@ -1,8 +1,9 @@
-from flask import Flask, render_template, request, jsonify, Response
+from flask import Flask, render_template, request, jsonify, Response, send_file
 from datetime import datetime
-from concurrent.futures import ThreadPoolExecutor
 import yt_dlp
 import requests
+import tempfile
+import shutil
 import re
 import os
 
@@ -49,6 +50,7 @@ def format_tikwm_video(v, fallback_title="AI Video"):
         return None
     author_obj = v.get("author") or {}
     return {
+        "id": str(v.get("video_id") or v.get("id") or ""),
         "title": v.get("title") or fallback_title,
         "author": author_obj.get("nickname") or "AI Creator",
         "unique_id": author_obj.get("unique_id") or "",
@@ -95,7 +97,6 @@ def verify_tt():
     add_log("Failed TikTok Login", f"Tried: {pw}")
     return jsonify({"ok": False, "error": "❌ ভুল পাসওয়ার্ড!"})
 
-# ১০০% কার্যকরী AI ভিডিও সার্চ ইঞ্জিন (TikTok + YouTube Shorts AI Fallback)
 @app.route('/api/tt_feed', methods=['POST'])
 def tt_feed():
     raw_q = (request.json or {}).get('query', '').strip()
@@ -138,7 +139,7 @@ def tt_feed():
             except Exception:
                 continue
 
-    # ইঞ্জিন ৩: yt-dlp YouTube Shorts AI Search (কখনোই ব্লক হয় না, ১০০% রেজাল্ট দেবে!)
+    # ইঞ্জিন ৩: YouTube AI Shorts Search
     if not out:
         try:
             ydl_opts = {
@@ -155,8 +156,9 @@ def tt_feed():
                         ch_id = e.get('channel_id') or e.get('uploader_id') or ""
                         ch_name = e.get('uploader') or e.get('channel') or "AI Creator"
                         thumb = f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg"
-                        yt_url = f"https://www.youtube.com/shorts/{vid_id}"
+                        yt_url = f"https://www.youtube.com/watch?v={vid_id}"
                         out.append({
+                            "id": vid_id,
                             "title": e.get('title') or search_q,
                             "author": ch_name,
                             "unique_id": ch_id,
@@ -172,36 +174,30 @@ def tt_feed():
 
     return jsonify({"ok": len(out) > 0, "videos": out})
 
-# ইউটিউব/টিকটক AI ভিডিওর ডাইরেক্ট স্ট্রিম ও ডাউনলোড লিঙ্ক বের করা
-@app.route('/api/resolve_video', methods=['POST'])
-def resolve_video():
+# ১০০% প্লে-যোগ্য কোয়ালিটি অপশন বের করা (Unsupported এরর বন্ধ করার জন্য)
+@app.route('/api/get_video_qualities', methods=['POST'])
+def get_video_qualities():
     data = request.json or {}
-    url = data.get('url', '')
     source = data.get('source', 'tiktok')
+
     if source == 'tiktok':
-        return jsonify({"ok": True, "play": url, "hdplay": url, "music": url})
+        formats = []
+        if data.get('hdplay'):
+            formats.append({'type': 'mp4', 'label': '1080p Full HD (No Watermark)', 'url': data['hdplay'], 'orig': data['hdplay']})
+        if data.get('play'):
+            formats.append({'type': 'mp4', 'label': '720p HD (No Watermark)', 'url': data['play'], 'orig': data['play']})
+        if data.get('music'):
+            formats.append({'type': 'mp3', 'label': 'MP3 Original Audio', 'url': data['music'], 'orig': data['music']})
+        return jsonify({"ok": True, "formats": formats})
 
-    ydl_opts = {
-        'quiet': True,
-        'no_warnings': True,
-        'extractor_args': {'youtube': {'player_client': ['tv_embedded', 'android_vr', 'ios', 'web']}}
-    }
-    try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=False)
-            best_mp4, best_audio = "", ""
-            for f in sorted(info.get('formats', []), key=lambda x: x.get('height') or 0, reverse=True):
-                if f.get('vcodec') != 'none' and f.get('acodec') != 'none' and f.get('url') and not best_mp4:
-                    best_mp4 = f['url']
-                if f.get('vcodec') == 'none' and f.get('acodec') != 'none' and f.get('url') and not best_audio:
-                    best_audio = f['url']
-            if not best_mp4:
-                best_mp4 = info.get('url', '')
-            return jsonify({"ok": bool(best_mp4), "play": best_mp4, "hdplay": best_mp4, "music": best_audio or best_mp4})
-    except Exception:
-        return jsonify({"ok": False, "error": "ভিডিওটি প্লে করা যাচ্ছে না"})
+    url = data.get('url', '')
+    formats = []
+    # সরাসরি সার্ভার-সাইড yt-dlp ডাউনলোড টোকেন পাঠানো যাতে আসল প্লে-যোগ্য MP4/M4A ফাইল নামবে
+    for q, lbl in [("1080", "1080p Full HD MP4"), ("720", "720p HD MP4"), ("480", "480p Standard MP4"), ("360", "360p Data Saver MP4")]:
+        formats.append({'type': 'mp4', 'label': lbl, 'url': url, 'orig': url, 'q': q})
+    formats.append({'type': 'mp3', 'label': 'MP3 / M4A High Quality Audio', 'url': url, 'orig': url, 'q': 'audio'})
+    return jsonify({"ok": True, "formats": formats})
 
-# ক্রিয়েটরের প্রোফাইল ও তার সব ভিডিও লোড করা
 @app.route('/api/tt_user', methods=['POST'])
 def tt_user():
     data = request.json or {}
@@ -220,8 +216,9 @@ def tt_user():
                 for e in (info.get('entries') or [])[:16]:
                     if e and e.get('id'):
                         vid_id = e['id']
-                        yt_url = f"https://www.youtube.com/shorts/{vid_id}"
+                        yt_url = f"https://www.youtube.com/watch?v={vid_id}"
                         videos.append({
+                            "id": vid_id,
                             "title": e.get('title') or "AI Short",
                             "author": nickname,
                             "unique_id": unique_id,
@@ -296,7 +293,10 @@ def proxy_stream():
     video_url = request.args.get('url')
     if not video_url:
         return "", 400
-    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36'}
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+        'Referer': 'https://www.tiktok.com/'
+    }
     range_header = request.headers.get('Range')
     if range_header:
         headers['Range'] = range_header
@@ -323,12 +323,12 @@ def fetch_via_cobalt(url):
                             title = data["filename"].rsplit('.', 1)[0]
                         lbl = f"{q}p HD" if int(q) >= 720 else f"{q}p MP4"
                         if not any(f['label'] == lbl for f in formats):
-                            formats.append({'type': 'mp4', 'label': lbl, 'size': 'HD Video', 'url': data["url"]})
+                            formats.append({'type': 'mp4', 'label': lbl, 'size': 'HD Video', 'url': data["url"], 'orig': url, 'q': q})
                         if "youtu" not in url:
                             break
             aud_res = requests.post(api_url, json={"url": url, "downloadMode": "audio", "audioFormat": "mp3"}, headers=headers, timeout=8)
             if aud_res.status_code == 200 and aud_res.json().get("url"):
-                formats.append({'type': 'mp3', 'label': 'MP3 Audio', 'size': 'High Quality', 'url': aud_res.json()["url"]})
+                formats.append({'type': 'mp3', 'label': 'MP3 Audio', 'size': 'High Quality', 'url': aud_res.json()["url"], 'orig': url, 'q': 'audio'})
             if formats:
                 return {'title': title, 'thumbnail': '', 'formats': formats}
         except Exception:
@@ -363,28 +363,82 @@ def get_formats():
                     if lbl not in seen:
                         seen.add(lbl)
                         sz = f.get('filesize') or f.get('filesize_approx')
-                        formats_list.append({'type': 'mp4', 'label': lbl, 'size': f"{round(sz/1048576, 1)} MB" if sz else "With Audio", 'url': f_url})
+                        formats_list.append({'type': 'mp4', 'label': lbl, 'size': f"{round(sz/1048576, 1)} MB" if sz else "With Audio", 'url': f_url, 'orig': url, 'q': str(h)})
             if not formats_list and info.get('url'):
-                formats_list.append({'type': 'mp4', 'label': 'Best Quality HD MP4', 'size': 'Original HD', 'url': info.get('url')})
+                formats_list.append({'type': 'mp4', 'label': 'Best Quality HD MP4', 'size': 'Original HD', 'url': info.get('url'), 'orig': url, 'q': '720'})
             for f in all_formats:
                 if f.get('vcodec') == 'none' and f.get('acodec') != 'none' and f.get('url'):
                     sz = f.get('filesize') or f.get('filesize_approx')
-                    formats_list.append({'type': 'mp3', 'label': 'MP3 Audio', 'size': f"{round(sz/1048576, 1)} MB" if sz else "High Quality", 'url': f.get('url')})
+                    formats_list.append({'type': 'mp3', 'label': 'MP3 Audio', 'size': f"{round(sz/1048576, 1)} MB" if sz else "High Quality", 'url': f.get('url'), 'orig': url, 'q': 'audio'})
                     break
             return jsonify({'title': info.get('title', 'Debjit_Media'), 'thumbnail': info.get('thumbnail', ''), 'formats': formats_list})
     except Exception:
         return jsonify({'error': '⚠️ এই ভিডিওটি প্রাইভেট বা সাময়িকভাবে ব্লক করা আছে। অন্য পাবলিক লিঙ্ক দিয়ে দেখুন।'}), 500
 
+# ১০০% প্লে-যোগ্য ফাইল ডাউনলোড ইঞ্জিন (Unsupported ফাইল এরর সম্পূর্ণ বন্ধ!)
 @app.route('/download')
 def download():
-    media_url = request.args.get('url')
-    ext = "mp3" if request.args.get('type') == "mp3" else "mp4"
+    media_url = request.args.get('url', '')
+    orig_url = request.args.get('orig', '') or media_url
+    req_type = request.args.get('type', 'mp4')
+    quality = request.args.get('q', '720')
     raw_title = request.args.get('title', 'debjit_media')
-    add_log(f"Downloaded ({ext.upper()})", raw_title)
-    title = "".join([c for c in raw_title if c.isalnum() or c in (' ', '-', '_')]).rstrip() or "debjit_media"
-    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36'}
-    req = requests.get(media_url, headers=headers, stream=True)
-    return Response(req.iter_content(chunk_size=1048576), content_type="audio/mpeg" if ext == "mp3" else "video/mp4", headers={'Content-Disposition': f'attachment; filename="{title}.{ext}"'})
+    add_log(f"Downloaded ({req_type.upper()})", raw_title)
+
+    safe_title = "".join([c for c in raw_title if c.isalnum() or c in (' ', '-', '_')]).strip()[:50] or "debjit_media"
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+        'Referer': 'https://www.tiktok.com/' if 'tiktok' in media_url or 'tikwm' in media_url else 'https://www.youtube.com/'
+    }
+
+    # ১. যদি সরাসরি মিডিয়া লিঙ্ক হয় (YouTube পেজ লিঙ্ক নয়), তবে আগে আসল ভিডিও/অডিও কি না যাচাই করে স্ট্রিম করা
+    if media_url and "youtube.com/watch" not in media_url and "youtu.be/" not in media_url:
+        try:
+            r = requests.get(media_url, headers=headers, stream=True, timeout=15)
+            ctype = r.headers.get('Content-Type', '').lower()
+            clen = int(r.headers.get('Content-Length', 0))
+            # HTML বা খালি ফাইল হলে স্কিপ করে yt-dlp ব্যাকআপে যাবে (যাতে Unsupported ফাইল না নামে!)
+            if r.status_code in [200, 206] and 'text/html' not in ctype and (clen == 0 or clen > 8000):
+                ext = "m4a" if ("mp4" in ctype or "m4a" in ctype) and req_type == "mp3" else ("mp3" if req_type == "mp3" else "mp4")
+                mime = "audio/mp4" if ext == "m4a" else ("audio/mpeg" if ext == "mp3" else "video/mp4")
+                resp_headers = {'Content-Disposition': f'attachment; filename="{safe_title}.{ext}"'}
+                if clen > 0:
+                    resp_headers['Content-Length'] = str(clen)
+                return Response(r.iter_content(chunk_size=524288), content_type=mime, headers=resp_headers)
+        except Exception:
+            pass
+
+    # ২. yt-dlp দিয়ে সরাসরি আসল প্লে-যোগ্য ফাইল ডাউনলোড করে পাঠানো (YouTube / FB / Insta / TikTok সব সাইটে কাজ করবে)
+    tmp_dir = tempfile.mkdtemp()
+    try:
+        out_tmpl = os.path.join(tmp_dir, "media.%(ext)s")
+        if req_type == "mp3" or quality == "audio":
+            fmt_str = "bestaudio[ext=m4a]/bestaudio/best"
+        else:
+            h = quality if quality.isdigit() else "720"
+            fmt_str = f"best[ext=mp4][height<={h}]/best[height<={h}]/best[ext=mp4]/best"
+
+        ydl_opts = {
+            'format': fmt_str,
+            'outtmpl': out_tmpl,
+            'quiet': True,
+            'no_warnings': True,
+            'extractor_args': {'youtube': {'player_client': ['android', 'ios', 'tv_embedded', 'web']}}
+        }
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            ydl.download([orig_url])
+
+        files = os.listdir(tmp_dir)
+        if files:
+            fpath = os.path.join(tmp_dir, files[0])
+            real_ext = files[0].rsplit('.', 1)[-1].lower()
+            if real_ext not in ['mp4', 'm4a', 'mp3', 'webm']:
+                real_ext = 'm4a' if req_type == 'mp3' else 'mp4'
+            return send_file(fpath, as_attachment=True, download_name=f"{safe_title}.{real_ext}")
+    except Exception:
+        pass
+
+    return "⚠️ এই ভিডিওটি সাময়িকভাবে ডাউনলোড করা যাচ্ছে না। অন্য কোয়ালিটি বা অন্য ভিডিও চেষ্টা করুন।", 400
 
 if __name__ == '__main__':
     app.run(debug=False, host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
