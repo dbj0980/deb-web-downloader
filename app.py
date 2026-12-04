@@ -75,24 +75,25 @@ def verify_tt():
     add_log("Failed TikTok Login", f"Tried: {pw}")
     return jsonify({"ok": False, "error": "❌ ভুল পাসওয়ার্ড!"})
 
+# ৩-স্তরের শক্তিশালী TikTok সার্চ ও ফীড ইঞ্জিন
 @app.route('/api/tt_feed', methods=['POST'])
 def tt_feed():
     q = (request.json or {}).get('query', '').strip()
     if q:
         add_log("TikTok Search", q)
+    search_term = q if q else "trending viral"
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/125.0.0.0 Safari/537.36",
         "Accept": "application/json"
     }
-    try:
-        if q:
-            r = requests.post("https://www.tikwm.com/api/feed/search", data={"keywords": q, "count": 15, "cursor": 0}, headers=headers, timeout=12).json()
-            vids = (r.get("data") or {}).get("videos", [])
-        else:
-            r = requests.post("https://www.tikwm.com/api/feed/list", data={"region": "US", "count": 15}, headers=headers, timeout=12).json()
-            vids = r.get("data") or []
+    out = []
 
-        out = []
+    # স্তর ১: TikWM API (GET পদ্ধতি)
+    try:
+        api_url = "https://www.tikwm.com/api/feed/search" if q else "https://www.tikwm.com/api/feed/list"
+        params = {"keywords": q, "count": 15, "cursor": 0} if q else {"region": "US", "count": 15}
+        r = requests.get(api_url, params=params, headers=headers, timeout=10).json()
+        vids = (r.get("data") or {}).get("videos", []) if q else (r.get("data") or [])
         for v in vids:
             sd = fix_url(v.get("play"))
             hd = fix_url(v.get("hdplay") or v.get("play"))
@@ -105,9 +106,58 @@ def tt_feed():
                     "hdplay": hd,
                     "music": fix_url(v.get("music"))
                 })
-        return jsonify({"ok": True, "videos": out})
     except Exception:
-        return jsonify({"ok": False, "videos": []})
+        pass
+
+    # স্তর ২: যদি প্রথম ইঞ্জিন ব্লক হয়, তবে TikTok ওয়েব সার্চ থেকে ভিডিও আইডি বের করে TikWM দিয়ে প্লে-লিঙ্ক আনা
+    if not out:
+        try:
+            web_res = requests.get(
+                f"https://www.tiktok.com/search?q={requests.utils.quote(search_term)}",
+                headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/125.0.0.0 Safari/537.36"},
+                timeout=10
+            ).text
+            video_ids = list(dict.fromkeys(re.findall(r'/video/(\d{15,22})', web_res)))[:10]
+            for vid_id in video_ids:
+                v_url = f"https://www.tiktok.com/@tiktok/video/{vid_id}"
+                vr = requests.get("https://www.tikwm.com/api/", params={"url": v_url, "hd": 1}, timeout=6).json()
+                if vr.get("code") == 0 and vr.get("data"):
+                    d = vr["data"]
+                    sd = fix_url(d.get("play"))
+                    if sd:
+                        out.append({
+                            "title": d.get("title") or search_term,
+                            "author": (d.get("author") or {}).get("nickname", "Creator"),
+                            "cover": fix_url(d.get("cover")),
+                            "play": sd,
+                            "hdplay": fix_url(d.get("hdplay") or sd),
+                            "music": fix_url(d.get("music"))
+                        })
+                if len(out) >= 6:
+                    break
+        except Exception:
+            pass
+
+    # স্তর ৩: ব্যাকআপ হিসেবে yt-dlp সার্চ ইঞ্জিন
+    if not out:
+        try:
+            ydl_opts = {'quiet': True, 'no_warnings': True, 'extract_flat': False}
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(f"tiktoksearch8:{search_term}", download=False)
+                for e in (info.get('entries') or []):
+                    if e and e.get('url'):
+                        out.append({
+                            "title": e.get('title') or search_term,
+                            "author": e.get('uploader') or "Creator",
+                            "cover": e.get('thumbnail') or "",
+                            "play": e.get('url'),
+                            "hdplay": e.get('url'),
+                            "music": e.get('url')
+                        })
+        except Exception:
+            pass
+
+    return jsonify({"ok": len(out) > 0, "videos": out})
 
 @app.route('/api/admin/data', methods=['POST'])
 def admin_data():
@@ -242,3 +292,4 @@ def download():
 
 if __name__ == '__main__':
     app.run(debug=False, host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
+                    
