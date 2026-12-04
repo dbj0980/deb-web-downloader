@@ -6,65 +6,89 @@
 <title>Deb Web Downloader</title>
 <link rel="manifest" href="/manifest.json">
 <style>
+:root{--theme:{{ cfg.theme_color }};--bg:{{ cfg.bg_color }}}
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#020617;color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:15px;position:relative;overflow-x:hidden}
+body{
+  background-color:var(--bg);
+  {% if cfg.bg_image %}
+  background-image:linear-gradient(rgba(2,6,23,.78),rgba(2,6,23,.85)),url('{{ cfg.bg_image }}');
+  background-size:cover;background-position:center;background-attachment:fixed;
+  {% endif %}
+  color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:15px;position:relative;overflow-x:hidden
+}
 .wm{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:none;z-index:0}
 .wm span{font-size:36px;font-weight:900;letter-spacing:8px;color:rgba(255,255,255,.04);transform:rotate(-16deg);white-space:nowrap}
-.card{position:relative;z-index:2;background:rgba(15,23,42,.94);border:1px solid rgba(56,189,248,.35);border-radius:24px;padding:18px;width:100%;max-width:480px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.85)}
+.card{position:relative;z-index:2;background:rgba(15,23,42,.92);backdrop-filter:blur(16px);border:1px solid var(--theme);border-radius:24px;padding:18px;width:100%;max-width:480px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.85)}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .tbtn{background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
 .pill{display:inline-block;background:rgba(245,158,11,.15);color:#fbbf24;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid rgba(251,191,36,.35);margin-bottom:8px}
-.notice{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;padding:8px 12px;border-radius:12px;font-size:12px;margin-bottom:12px;display:none}
-h1{font-size:24px;color:#38bdf8;margin-bottom:6px}
+.notice{background:rgba(56,189,248,.14);border:1px solid var(--theme);color:#e0f2fe;padding:8px 12px;border-radius:12px;font-size:12px;margin-bottom:12px;display:none}
+h1{font-size:24px;color:var(--theme);margin-bottom:6px}
 .sub{color:#94a3b8;font-size:13px;margin-bottom:14px}
 input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;background:#020617;color:#fff;font-size:14px;margin-bottom:10px;outline:none}
-.btn{width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#0284c7,#6366f1);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.btn{width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--theme),#6366f1);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 #err{color:#fb7185;background:rgba(244,63,94,.12);padding:10px;border-radius:12px;margin-top:12px;font-size:13px;display:none}
 #res{display:none;margin-top:16px;text-align:left;border-top:1px solid #1e293b;padding-top:14px}
 .mcard{display:flex;gap:10px;align-items:center;background:#020617;padding:8px;border-radius:12px;margin-bottom:12px}
 .mcard img{width:80px;height:55px;object-fit:cover;border-radius:8px}
 .qrow{display:flex;justify-content:space-between;align-items:center;background:#020617;border:1px solid #334155;padding:11px 13px;border-radius:12px;margin-bottom:8px;text-decoration:none;color:#fff;font-size:13px}
-.dl{background:#0284c7;padding:6px 12px;border-radius:8px;font-weight:700;font-size:12px}
-.modal{display:none;position:fixed;inset:0;background:rgba(2,6,23,.94);z-index:80;justify-content:center;align-items:center;padding:14px}
-.mbox{background:#0f172a;border:1px solid #38bdf8;border-radius:20px;padding:16px;width:100%;max-width:430px;text-align:left;max-height:92vh;overflow-y:auto}
+.dl{background:var(--theme);padding:6px 12px;border-radius:8px;font-weight:700;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:rgba(2,6,23,.95);z-index:80;justify-content:center;align-items:center;padding:14px}
+.mbox{background:#0f172a;border:1px solid var(--theme);border-radius:20px;padding:16px;width:100%;max-width:430px;text-align:left;max-height:92vh;overflow-y:auto}
 .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:8px}
-.ubox{margin-top:12px;background:rgba(236,72,153,.1);border:1px solid rgba(236,72,153,.4);padding:12px;border-radius:14px;text-align:center}
 .abox{margin-top:12px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.4);padding:12px;border-radius:14px;text-align:center}
 .log-item{background:#020617;border:1px solid #1e293b;padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:11.5px}
 .lbl{font-size:11px;color:#94a3b8;font-weight:700;display:block;margin-bottom:3px}
 .chk{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:#e2e8f0}
 .chk input{width:auto;margin:0}
 
-/* YouTube Shorts Style 2x2 Grid App */
+/* হোম পেজের একদম নিচে TikTok খোলার বাটন */
+.bottom-tt-bar{margin-top:20px;padding-top:14px;border-top:1px dashed #334155}
+.tt-entry-btn{width:100%;padding:11px;border-radius:14px;background:linear-gradient(135deg,rgba(236,72,153,.18),rgba(99,102,241,.18));border:1px solid rgba(236,72,153,.45);color:#f472b6;font-size:13px;font-weight:800;cursor:pointer;letter-spacing:.4px}
+
+/* AI TikTok Shorts 2x2 Grid App */
 #ttApp{display:none;position:fixed;inset:0;background:#09090b;z-index:40;flex-direction:column}
 .tt-header{padding:10px 12px 8px;background:#09090b;border-bottom:1px solid #1e293b}
 .tt-hbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .tt-sbar{display:flex;gap:6px;align-items:center}
 .tt-sbar input{margin:0;padding:9px 14px;border-radius:20px;background:#18181b;border:1px solid #27272a;font-size:13px}
-.tt-sbtn{background:#ec4899;border:none;color:#fff;padding:9px 14px;border-radius:20px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.tt-sbtn{background:linear-gradient(135deg,#ec4899,#8b5cf6);border:none;color:#fff;padding:9px 14px;border-radius:20px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
 .tt-chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
 .tt-chips::-webkit-scrollbar{display:none}
 .chip{background:#18181b;border:1px solid #27272a;color:#e4e4e7;padding:5px 11px;border-radius:16px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
 .chip.active{background:#fff;color:#09090b;border-color:#fff}
 
+/* 2x2 Grid (এক স্ক্রিনে ৪টি AI ভিডিও কার্ড) */
 .tt-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;align-content:start}
-.tt-card{position:relative;height:calc((100vh - 132px) / 2);min-height:220px;background:#18181b;border-radius:10px;overflow:hidden;cursor:pointer}
+.tt-card{position:relative;height:calc((100vh - 134px) / 2);min-height:220px;background:#18181b;border-radius:10px;overflow:hidden;cursor:pointer}
 .tt-card img{width:100%;height:100%;object-fit:cover;display:block}
-.tt-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.25) 45%,transparent 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:10px;text-align:left}
-.tt-ctitle{font-size:12.5px;font-weight:700;color:#fff;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 4px #000}
-.tt-cauthor{font-size:10.5px;color:#38bdf8;font-weight:700;margin-top:3px}
+.ai-badge{position:absolute;top:7px;left:7px;background:rgba(236,72,153,.9);color:#fff;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:6px}
+.tt-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.94) 0%,rgba(0,0,0,.25) 45%,transparent 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:9px;text-align:left}
+.tt-ctitle{font-size:12px;font-weight:700;color:#fff;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 4px #000}
+.tt-author-row{display:flex;align-items:center;gap:5px;margin-top:5px;background:rgba(255,255,255,.14);padding:3px 7px;border-radius:12px;width:fit-content;max-width:100%}
+.tt-author-row img{width:16px;height:16px;border-radius:50%;object-fit:cover}
+.tt-cauthor{font-size:10.5px;color:#38bdf8;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.tt-player-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:60;flex-direction:column;justify-content:center;align-items:center;padding:12px}
+/* ভিডিও প্লেয়ার পপ-আপ */
+.tt-player-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:60;flex-direction:column;justify-content:center;align-items:center;padding:12px}
 .tt-pbox{width:100%;max-width:420px;background:#111827;border:1px solid #38bdf8;border-radius:18px;overflow:hidden}
-.tt-pbox video{width:100%;max-height:62vh;background:#000;display:block}
+.tt-pbox video{width:100%;max-height:58vh;background:#000;display:block}
 .tt-pinfo{padding:12px;text-align:left}
-.tt-pbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.tt-pbtns a,.tt-pbtns button{flex:1;text-align:center;padding:9px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;border:none;cursor:pointer;color:#fff}
+.prof-pill{display:inline-flex;align-items:center;gap:8px;background:#1e293b;border:1px solid #38bdf8;padding:6px 12px;border-radius:20px;margin-bottom:8px;cursor:pointer}
+.prof-pill img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.tt-pbtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.tt-pbtns a,.tt-pbtns button{flex:1;text-align:center;padding:9px 6px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;border:none;cursor:pointer;color:#fff;white-space:nowrap}
+
+/* ক্রিয়েটর প্রোফাইল ভিউ */
+#ttProfileView{display:none;position:fixed;inset:0;background:#09090b;z-index:55;flex-direction:column}
+.prof-head{padding:14px;background:#111827;border-bottom:1px solid #1e293b;text-align:center;position:relative}
+.prof-avatar{width:68px;height:68px;border-radius:50%;border:2px solid #ec4899;object-fit:cover;margin:0 auto 6px;display:block}
 </style>
 </head>
 <body>
 <div class="wm"><span>DEBJIT BISWAS</span><span>DEBJIT BISWAS</span><span>DEBJIT BISWAS</span></div>
 
+<!-- হোম পেজ -->
 <div id="mainApp" class="card">
   <div class="top">
     <button type="button" class="tbtn" onclick="openM('hMod')">🕒 History</button>
@@ -82,37 +106,70 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
     <div class="mcard"><img id="th" src=""><div id="tt" style="font-size:13px;font-weight:700"></div></div>
     <div id="qList"></div>
   </div>
-  <div style="margin-top:18px;font-size:12px;color:#94a3b8">Owned by <b style="color:#38bdf8">DEBJIT BISWAS</b></div>
+
+  <!-- একদম নিচের দিকে TikTok খোলার অপশন (Settings-এর ভেতরে নয়) -->
+  <div class="bottom-tt-bar">
+    <button type="button" class="tt-entry-btn" onclick="openM('ttUnlockMod')">👑 Access AI TikTok Prime</button>
+    <div style="margin-top:12px;font-size:12px;color:#94a3b8">Owned by <b style="color:var(--theme)">DEBJIT BISWAS</b></div>
+  </div>
 </div>
 
-<!-- YouTube Shorts Style 2x2 Grid App -->
+<!-- TikTok পাসওয়ার্ড পপ-আপ (হোম পেজের নিচের বাটনে চাপ দিলে খুলবে) -->
+<div id="ttUnlockMod" class="modal" onclick="if(event.target===this)closeM('ttUnlockMod')">
+  <div class="mbox" style="text-align:center">
+    <div class="mhead"><b style="color:#f472b6">🔐 AI TikTok Prime Access</b><button type="button" class="tbtn" onclick="closeM('ttUnlockMod')">✕</button></div>
+    <p style="font-size:12px;color:#cbd5e1;margin-bottom:12px">শুধুমাত্র AI-তৈরি ভাইরাল ভিডিও দেখতে সিক্রেট পাসওয়ার্ড দিন (৩০ মিনিট সক্রিয় থাকবে):</p>
+    <input type="password" id="pIn" name="tt_secret" autocomplete="new-password" placeholder="Enter Password..." onkeypress="if(event.key==='Enter')unlock()">
+    <button type="button" class="btn" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)" onclick="unlock()">🚀 Open AI TikTok</button>
+    <div id="pErr" style="color:#fb7185;font-size:12px;margin-top:8px;display:none"></div>
+  </div>
+</div>
+
+<!-- AI TikTok Shorts 2x2 Grid App -->
 <div id="ttApp">
   <div class="tt-header">
     <div class="tt-hbar">
-      <b style="font-size:18px;color:#fff;letter-spacing:.5px">👑 TikTok Shorts</b>
+      <b style="font-size:17px;color:#fff">🤖 AI TikTok Shorts</b>
       <button type="button" class="tbtn" onclick="lockNow()">🔒 Lock & Exit</button>
     </div>
     <div class="tt-sbar">
-      <input type="text" id="ttQ" placeholder="যেকোনো ভিডিও লিখে সার্চ করুন..." onkeypress="if(event.key==='Enter')loadTT()">
+      <input type="text" id="ttQ" placeholder="যেকোনো AI ভিডিও সার্চ করুন (যেমন: talking fruit)..." onkeypress="if(event.key==='Enter')loadTT()">
       <button type="button" class="tt-sbtn" onclick="loadTT()">🔍 Search</button>
     </div>
     <div class="tt-chips">
-      <span class="chip active" onclick="quickSearch('',this)">🔥 Trending</span>
-      <span class="chip" onclick="quickSearch('viral comedy',this)">😂 Comedy</span>
-      <span class="chip" onclick="quickSearch('hindi song',this)">🎵 Music</span>
-      <span class="chip" onclick="quickSearch('free fire',this)">🎮 Gaming</span>
-      <span class="chip" onclick="quickSearch('anime edit',this)">⚡ Anime</span>
+      <span class="chip active" onclick="quickSearch('ai generated video viral',this)">🤖 All AI Viral</span>
+      <span class="chip" onclick="quickSearch('talking fruit ai',this)">🍎 AI Fruits</span>
+      <span class="chip" onclick="quickSearch('ai cat animal funny',this)">🐾 AI Animals</span>
+      <span class="chip" onclick="quickSearch('ai horror story',this)">👻 AI Horror</span>
+      <span class="chip" onclick="quickSearch('ai movie animation',this)">🎬 AI Cinema</span>
+      <span class="chip" onclick="quickSearch('ai funny video',this)">😂 AI Funny</span>
     </div>
   </div>
 
-  <div id="ttLdr" style="display:none;color:#38bdf8;margin:40px auto;font-weight:700">⏳ ভিডিও খোঁজা হচ্ছে...</div>
+  <div id="ttLdr" style="display:none;color:#38bdf8;margin:40px auto;font-weight:700">⏳ AI ভিডিও খোঁজা হচ্ছে...</div>
   <div id="ttGrid" class="tt-grid"></div>
 </div>
 
+<!-- ক্রিয়েটর প্রোফাইল ভিউ -->
+<div id="ttProfileView">
+  <div class="prof-head">
+    <button type="button" class="tbtn" style="position:absolute;left:12px;top:12px" onclick="closeProfile()">⬅️ Back</button>
+    <img id="profAvatar" class="prof-avatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+    <h3 id="profName" style="font-size:17px;color:#fff">AI Creator</h3>
+    <div id="profHandle" style="font-size:12px;color:#38bdf8;font-weight:700">@creator</div>
+    <p id="profBio" style="font-size:11.5px;color:#94a3b8;margin-top:4px"></p>
+  </div>
+  <div id="profLdr" style="display:none;color:#38bdf8;margin:30px auto;font-weight:700">⏳ প্রোফাইলের সব ভিডিও লোড হচ্ছে...</div>
+  <div id="profGrid" class="tt-grid"></div>
+</div>
+
+<!-- ভিডিও প্লেয়ার পপ-আপ -->
 <div id="ttPlayerModal" class="tt-player-modal" onclick="if(event.target===this)closeTTPlayer()">
   <div class="tt-pbox">
+    <div id="vidResolving" style="display:none;padding:30px;color:#38bdf8;font-weight:700">⏳ HD ভিডিও প্রস্তুত হচ্ছে...</div>
     <video id="ttVidPlayer" controls playsinline></video>
     <div class="tt-pinfo">
+      <div id="ttPlayerAuthorBox"></div>
       <div id="ttNowTitle" style="font-size:13px;font-weight:700;color:#fff;line-height:1.35"></div>
       <div id="ttNowBtns" class="tt-pbtns"></div>
     </div>
@@ -127,27 +184,18 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
   </div>
 </div>
 
+<!-- Settings Modal (এখানে শুধু আপনার প্রোফাইল ও Admin Login থাকবে) -->
 <div id="sMod" class="modal" onclick="if(event.target===this)closeM('sMod')">
   <div class="mbox" style="text-align:center">
-    <div class="mhead"><b style="color:#38bdf8">⚙️ Settings & Control</b><button type="button" class="tbtn" onclick="closeM('sMod')">✕</button></div>
+    <div class="mhead"><b style="color:#38bdf8">⚙️ Settings & Admin</b><button type="button" class="tbtn" onclick="closeM('sMod')">✕</button></div>
     <div style="font-size:11px;color:#38bdf8;font-weight:700">DEVELOPER & OWNER</div>
     <h3 style="margin:4px 0">Debjit Biswas</h3>
     <div style="background:#020617;padding:8px;border-radius:10px;color:#fbbf24;font-size:13px;margin:8px 0">📧 db8114045@gmail.com</div>
     <a href="mailto:db8114045@gmail.com" class="dl" style="text-decoration:none;color:#fff;display:inline-block">✉️ Mail Me</a>
 
-    <div class="ubox">
-      <b style="color:#f472b6;font-size:14px">🔐 Access TikTok Prime</b>
-      <p style="font-size:11px;color:#94a3b8;margin:4px 0 8px">পাসওয়ার্ড দিয়ে TikTok চালান (৩০ মিনিট সক্রিয়):</p>
-      <div style="display:flex;gap:6px">
-        <input type="password" id="pIn" name="tt_code" autocomplete="new-password" placeholder="TikTok Password..." style="margin:0;padding:10px" onkeypress="if(event.key==='Enter')unlock()">
-        <button type="button" class="btn" style="width:auto;padding:0 14px;background:#ec4899" onclick="unlock()">Submit</button>
-      </div>
-      <div id="pErr" style="color:#fb7185;font-size:12px;margin-top:5px;display:none"></div>
-    </div>
-
     <div class="abox">
-      <b style="color:#34d399;font-size:14px">🛡️ Admin Login (Master Control)</b>
-      <p style="font-size:11px;color:#94a3b8;margin:4px 0 8px">সব ইউজার অ্যাক্টিভিটি ও সাইট কন্ট্রোল করতে লগইন করুন:</p>
+      <b style="color:#34d399;font-size:14px">🛡️ Admin Master Login</b>
+      <p style="font-size:11px;color:#94a3b8;margin:4px 0 8px">ফ্রন্ট পেজের ছবি, কালার, পাসওয়ার্ড ও ইউজার লগ কন্ট্রোল করতে লগইন করুন:</p>
       <div style="display:flex;gap:6px">
         <input type="password" id="admIn" name="adm_code" autocomplete="new-password" placeholder="Admin Password..." style="margin:0;padding:10px" onkeypress="if(event.key==='Enter')adminLogin()">
         <button type="button" class="btn" style="width:auto;padding:0 14px;background:#059669" onclick="adminLogin()">Login</button>
@@ -157,29 +205,55 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
   </div>
 </div>
 
+<!-- আপগ্রেডেড Admin Master Control Panel -->
 <div id="adminMod" class="modal" onclick="if(event.target===this)closeM('adminMod')">
   <div class="mbox">
     <div class="mhead"><b style="color:#34d399">🛡️ Admin Master Control</b><button type="button" class="tbtn" onclick="closeM('adminMod')">✕</button></div>
+
     <div style="background:#020617;padding:12px;border-radius:14px;border:1px solid #1e293b;margin-bottom:14px">
-      <div style="color:#38bdf8;font-weight:700;font-size:13px;margin-bottom:8px">🎛️ সাইট সেটিংস পরিবর্তন করুন:</div>
+      <div style="color:#38bdf8;font-weight:700;font-size:13px;margin-bottom:8px">🎨 ফ্রন্ট পেজ ডিজাইন ও সেটিংস কন্ট্রোল:</div>
+
       <span class="lbl">ওয়েবসাইটের নাম (Title):</span>
       <input type="text" id="cfgTitle">
+
       <span class="lbl">টপ ব্যাজ লেখা (Badge):</span>
       <input type="text" id="cfgBadge">
+
+      <span class="lbl">ফ্রন্ট পেজ ব্যাকগ্রাউন্ড ছবির লিঙ্ক (Image URL):</span>
+      <input type="text" id="cfgBgImg" placeholder="যেকোনো ছবির সরাসরি লিঙ্ক দিন (খালি রাখলে সাধারণ থাকবে)...">
+
+      <div style="display:flex;gap:10px;margin-bottom:10px">
+        <div style="flex:1">
+          <span class="lbl">থিম কালার (Theme):</span>
+          <input type="color" id="cfgThemeColor" style="height:40px;padding:3px;cursor:pointer">
+        </div>
+        <div style="flex:1">
+          <span class="lbl">ব্যাকগ্রাউন্ড কালার (BG):</span>
+          <input type="color" id="cfgBgColor" style="height:40px;padding:3px;cursor:pointer">
+        </div>
+      </div>
+
       <span class="lbl">জরুরি নোটিশ ব্যানার:</span>
       <input type="text" id="cfgNotice" placeholder="খালি রাখলে দেখাবে না...">
-      <span class="lbl">TikTok Prime পাসওয়ার্ড পরিবর্তন:</span>
+
+      <span class="lbl">AI TikTok Prime পাসওয়ার্ড পরিবর্তন:</span>
       <input type="text" id="cfgTtPass">
-      <label class="chk"><input type="checkbox" id="cfgTtEn"> TikTok Prime ফিচার চালু রাখুন</label>
+
+      <span class="lbl">Admin লগইন পাসওয়ার্ড পরিবর্তন:</span>
+      <input type="text" id="cfgAdmPass">
+
+      <label class="chk"><input type="checkbox" id="cfgTtEn"> AI TikTok Prime ফিচার চালু রাখুন</label>
       <label class="chk"><input type="checkbox" id="cfgMaint"> Maintenance Mode (সাইট সাময়িক লক)</label>
-      <button type="button" class="btn" style="background:#10b981;padding:10px" onclick="saveAdminCfg()">💾 Save Changes</button>
-      <div id="cfgMsg" style="color:#34d399;font-size:12px;margin-top:6px;display:none">✅ সেটিংস সফলভাবে আপডেট হয়েছে!</div>
+
+      <button type="button" class="btn" style="background:#10b981;padding:11px" onclick="saveAdminCfg()">💾 Save & Apply Live</button>
+      <div id="cfgMsg" style="color:#34d399;font-size:12px;margin-top:6px;display:none">✅ সব পরিবর্তন লাইভ আপডেট হয়েছে!</div>
     </div>
+
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <b style="color:#fbbf24;font-size:13px">📊 ইউজার অ্যাক্টিভিটি (<span id="logCount">0</span>):</b>
       <button type="button" class="tbtn" style="padding:4px 10px;font-size:11px" onclick="refreshAdmin()">🔄 Refresh</button>
     </div>
-    <div id="admLogs" style="max-height:230px;overflow-y:auto"></div>
+    <div id="admLogs" style="max-height:220px;overflow-y:auto"></div>
     <button type="button" class="btn" style="background:#e11d48;margin-top:10px;padding:9px;font-size:13px" onclick="clearAdminLogs()">🗑️ Clear All Logs</button>
   </div>
 </div>
@@ -203,7 +277,7 @@ async function unlock(){
   if(d.ok){
     err.style.display='none';document.getElementById('pIn').value='';
     sessionStorage.setItem('tt_unlock_until',String(Date.now()+THIRTY_MINS));
-    closeM('sMod');showTikTokScreen();
+    closeM('ttUnlockMod');showTikTokScreen();
   }else{err.innerText=d.error||'❌ ভুল পাসওয়ার্ড!';err.style.display='block'}
 }
 
@@ -220,86 +294,135 @@ function quickSearch(term,el){
   loadTT();
 }
 
-// ব্রাউজার + CORS প্রক্সি + সার্ভার ৫-ইঞ্জিন হাইব্রিড সার্চ (১০০% কাজ করবে!)
+function renderVideoCards(vids,container){
+  container.innerHTML='';
+  vids.forEach(v=>{
+    const card=document.createElement('div');card.className='tt-card';
+    const av=v.avatar||'https://cdn-icons-png.flaticon.com/512/4712/4712109.png';
+    card.innerHTML=`
+      <img src="${v.cover||'https://cdn-icons-png.flaticon.com/512/724/724933.png'}" alt="">
+      <div class="ai-badge">🤖 AI</div>
+      <div class="tt-grad">
+        <div class="tt-ctitle">${v.title}</div>
+        <div class="tt-author-row" id="profBtn">
+          <img src="${av}" alt="">
+          <span class="tt-cauthor">@${v.author}</span>
+        </div>
+      </div>`;
+    card.onclick=(e)=>{
+      if(e.target.closest('#profBtn')&&v.unique_id){
+        e.stopPropagation();
+        openCreatorProfile(v.unique_id,v.author,av,v.source||'tiktok');
+      }else{
+        playSelectedTT(v);
+      }
+    };
+    container.appendChild(card);
+  });
+}
+
+// হাই-স্পিড AI ভিডিও সার্চ ও লোড
 async function loadTT(){
-  const q=document.getElementById('ttQ').value.trim();
+  const rawQ=document.getElementById('ttQ').value.trim();
+  const searchQ=!rawQ?'ai generated video viral':(rawQ.toLowerCase().includes('ai')?rawQ:`${rawQ} ai generated`);
   const ldr=document.getElementById('ttLdr'),grid=document.getElementById('ttGrid');
   ldr.style.display='block';grid.innerHTML='';
   let vids=[];
 
-  const targetApi=q?`https://www.tikwm.com/api/feed/search?keywords=${encodeURIComponent(q)}&count=16`:`https://www.tikwm.com/api/feed/list?region=US&count=16`;
-
-  const parseTikWM=(j)=>{
-    const raw=q?(j.data&&j.data.videos):j.data;
-    if(raw&&raw.length){
-      return raw.map(v=>({title:v.title||'TikTok Video',author:(v.author&&v.author.nickname)||'Creator',cover:fx(v.cover),play:fx(v.play),hdplay:fx(v.hdplay||v.play),music:fx(v.music)}));
-    }
-    return [];
-  };
-
-  // ১. সরাসরি ব্রাউজার থেকে চেষ্টা
+  // ১. প্রথমে সার্ভারের ৩-স্তরের শক্তিশালী ইঞ্জিন (TikWM + Hashtag + YouTube Shorts AI)
   try{
-    const r=await fetch(targetApi);
-    vids=parseTikWM(await r.json());
+    const sr=await fetch('/api/tt_feed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQ})});
+    const sj=await sr.json();
+    if(sj.ok&&sj.videos&&sj.videos.length)vids=sj.videos;
   }catch(e){}
 
-  // ২. ব্রাউজার CORS প্রক্সি টানেল দিয়ে চেষ্টা (আপনার ফোনের নেট ব্যবহার করবে, তাই সার্ভার ব্লক হবে না!)
-  if(!vids.length){
-    const proxies=[
-      `https://corsproxy.io/?${encodeURIComponent(targetApi)}`,
-      `https://api.allorigins.win/raw?url=${encodeURIComponent(targetApi)}`
-    ];
-    for(const pUrl of proxies){
-      try{
-        const r=await fetch(pUrl);
-        vids=parseTikWM(await r.json());
-        if(vids.length)break;
-      }catch(e){}
-    }
-  }
-
-  // ৩. Render সার্ভারের ৪-স্তরের ইঞ্জিন ব্যাকআপ
+  // ২. ব্যাকআপ হিসেবে ব্রাউজার টানেল
   if(!vids.length){
     try{
-      const sr=await fetch('/api/tt_feed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
-      const sj=await sr.json();
-      if(sj.ok&&sj.videos&&sj.videos.length)vids=sj.videos;
+      const api=`https://www.tikwm.com/api/feed/search?keywords=${encodeURIComponent(searchQ)}&count=16`;
+      const r=await fetch(`https://corsproxy.io/?${encodeURIComponent(api)}`);
+      const j=await r.json();
+      const raw=(j.data&&j.data.videos)||[];
+      vids=raw.map(v=>({
+        title:v.title||'AI Video',author:(v.author&&v.author.nickname)||'AI Creator',
+        unique_id:(v.author&&v.author.unique_id)||'',avatar:fx(v.author&&v.author.avatar),
+        cover:fx(v.cover),play:fx(v.play),hdplay:fx(v.hdplay||v.play),music:fx(v.music),source:'tiktok'
+      })).filter(x=>x.play);
     }catch(e){}
   }
 
   ldr.style.display='none';
   if(!vids.length){
-    grid.innerHTML=`<div style="grid-column:1/-1;padding:40px 20px;text-align:center"><p style="color:#fb7185;margin-bottom:12px">⚠️ ভিডিও লোড হতে সময় নিচ্ছে।</p><button type="button" class="tt-sbtn" onclick="loadTT()">🔄 আবার চেষ্টা করুন</button></div>`;
+    grid.innerHTML=`<div style="grid-column:1/-1;padding:40px 20px;text-align:center"><p style="color:#fb7185;margin-bottom:12px">⚠️ নেটওয়ার্ক ধীরগতির কারণে লোড হয়নি।</p><button type="button" class="tt-sbtn" onclick="loadTT()">🔄 আবার চেষ্টা করুন</button></div>`;
     return;
   }
-
-  vids.forEach(v=>{
-    const card=document.createElement('div');card.className='tt-card';
-    card.innerHTML=`
-      <img src="${v.cover||'https://cdn-icons-png.flaticon.com/512/724/724933.png'}" alt="">
-      <div class="tt-grad">
-        <div class="tt-ctitle">${v.title}</div>
-        <div class="tt-cauthor">@${v.author}</div>
-      </div>`;
-    card.onclick=()=>playSelectedTT(v);
-    grid.appendChild(card);
-  });
+  renderVideoCards(vids,grid);
 }
 
-function playSelectedTT(v){
+// ক্রিয়েটরের প্রোফাইলে গিয়ে তার ছাড়া সব ভিডিও দেখা
+async function openCreatorProfile(uniqueId,nickname,avatar,source){
+  closeTTPlayer();
+  const pv=document.getElementById('ttProfileView');
+  const pGrid=document.getElementById('profGrid');
+  const pLdr=document.getElementById('profLdr');
+  document.getElementById('profAvatar').src=avatar||'https://cdn-icons-png.flaticon.com/512/4712/4712109.png';
+  document.getElementById('profName').innerText=nickname||uniqueId;
+  document.getElementById('profHandle').innerText=source==='youtube'?'AI Creator Channel':'@'+uniqueId;
+  document.getElementById('profBio').innerText='AI Video Creator';
+  pGrid.innerHTML='';pLdr.style.display='block';
+  pv.style.display='flex';
+
+  try{
+    const sr=await fetch('/api/tt_user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({unique_id:uniqueId,nickname:nickname,source:source})});
+    const sj=await sr.json();
+    pLdr.style.display='none';
+    if(sj.ok&&sj.videos&&sj.videos.length){
+      renderVideoCards(sj.videos,pGrid);
+    }else{
+      pGrid.innerHTML='<p style="grid-column:1/-1;padding:30px;color:#94a3b8">এই প্রোফাইলের ভিডিও লোড করা যাচ্ছে না।</p>';
+    }
+  }catch(e){pLdr.style.display='none'}
+}
+
+function closeProfile(){document.getElementById('ttProfileView').style.display='none'}
+
+async function playSelectedTT(v){
   const mod=document.getElementById('ttPlayerModal');
   const vid=document.getElementById('ttVidPlayer');
-  vid.src='/proxy_stream?url='+encodeURIComponent(v.play);
-  vid.play().catch(()=>{});
+  const resLdr=document.getElementById('vidResolving');
+  const btnsBox=document.getElementById('ttNowBtns');
+
+  vid.style.display='none';resLdr.style.display='block';btnsBox.innerHTML='';
   document.getElementById('ttNowTitle').innerText=v.title;
+
+  const aBox=document.getElementById('ttPlayerAuthorBox');
+  if(v.unique_id){
+    const av=v.avatar||'https://cdn-icons-png.flaticon.com/512/4712/4712109.png';
+    aBox.innerHTML=`<div class="prof-pill" onclick="openCreatorProfile('${v.unique_id}','${v.author.replace(/'/g,"")}','${av}','${v.source||'tiktok'}')"><img src="${av}"><span style="font-size:12px;font-weight:800;color:#38bdf8">${v.author} • প্রোফাইল দেখুন ➡️</span></div>`;
+  }else{aBox.innerHTML=''}
+
+  mod.style.display='flex';
+
+  let playUrl=v.play,hdUrl=v.hdplay,mp3Url=v.music;
+  if(v.source==='youtube'){
+    try{
+      const r=await fetch('/api/resolve_video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:v.play,source:'youtube'})});
+      const d=await r.json();
+      if(d.ok){playUrl=d.play;hdUrl=d.hdplay;mp3Url=d.music}
+    }catch(e){}
+  }
+
+  resLdr.style.display='none';vid.style.display='block';
+  vid.src='/proxy_stream?url='+encodeURIComponent(playUrl);
+  vid.play().catch(()=>{});
+
   const t=encodeURIComponent(v.title);
   let btns='';
-  if(v.hdplay)btns+=`<a style="background:#10b981" href="/download?type=mp4&url=${encodeURIComponent(v.hdplay)}&title=${t}">🎬 1080p HD</a>`;
-  if(v.play)btns+=`<a style="background:#0284c7" href="/download?type=mp4&url=${encodeURIComponent(v.play)}&title=${t}">🎬 720p MP4</a>`;
-  if(v.music)btns+=`<a style="background:#d97706" href="/download?type=mp3&url=${encodeURIComponent(v.music)}&title=${t}">🎵 MP3</a>`;
+  if(hdUrl)btns+=`<a style="background:#10b981" href="/download?type=mp4&url=${encodeURIComponent(hdUrl)}&title=${t}">🎬 1080p HD</a>`;
+  if(playUrl)btns+=`<a style="background:#0284c7" href="/download?type=mp4&url=${encodeURIComponent(playUrl)}&title=${t}">🎬 720p MP4</a>`;
+  if(mp3Url)btns+=`<a style="background:#d97706" href="/download?type=mp3&url=${encodeURIComponent(mp3Url)}&title=${t}">🎵 MP3</a>`;
   btns+=`<button type="button" style="background:#334155" onclick="closeTTPlayer()">✕ Close</button>`;
-  document.getElementById('ttNowBtns').innerHTML=btns;
-  mod.style.display='flex';
+  btnsBox.innerHTML=btns;
 }
 
 function closeTTPlayer(){
@@ -321,17 +444,47 @@ async function refreshAdmin(){
 }
 function renderAdminPanel(d){
   const c=d.config;
-  document.getElementById('cfgTitle').value=c.app_title;document.getElementById('cfgBadge').value=c.badge_text;
-  document.getElementById('cfgNotice').value=c.notice;document.getElementById('cfgTtPass').value=c.tt_pass;
-  document.getElementById('cfgTtEn').checked=c.tt_enabled;document.getElementById('cfgMaint').checked=c.maintenance;
+  document.getElementById('cfgTitle').value=c.app_title;
+  document.getElementById('cfgBadge').value=c.badge_text;
+  document.getElementById('cfgBgImg').value=c.bg_image||'';
+  document.getElementById('cfgThemeColor').value=c.theme_color||'#0284c7';
+  document.getElementById('cfgBgColor').value=c.bg_color||'#020617';
+  document.getElementById('cfgNotice').value=c.notice;
+  document.getElementById('cfgTtPass').value=c.tt_pass;
+  document.getElementById('cfgAdmPass').value=c.admin_pass;
+  document.getElementById('cfgTtEn').checked=c.tt_enabled;
+  document.getElementById('cfgMaint').checked=c.maintenance;
   document.getElementById('logCount').innerText=d.logs.length;
   document.getElementById('admLogs').innerHTML=d.logs.length?d.logs.map(l=>`<div class="log-item"><div style="display:flex;justify-content:space-between;color:#38bdf8;font-weight:700"><span>${l.action} (${l.device})</span><span style="color:#94a3b8">${l.time}</span></div><div style="color:#e2e8f0;margin-top:2px;word-break:break-all">${l.detail}</div><div style="color:#64748b;font-size:10px;margin-top:2px">IP: ${l.ip}</div></div>`).join(''):'<p style="color:#64748b;font-size:12px">কোনো লগ নেই।</p>';
 }
 async function saveAdminCfg(){
-  const cfg={app_title:document.getElementById('cfgTitle').value,badge_text:document.getElementById('cfgBadge').value,notice:document.getElementById('cfgNotice').value,tt_pass:document.getElementById('cfgTtPass').value,tt_enabled:document.getElementById('cfgTtEn').checked,maintenance:document.getElementById('cfgMaint').checked};
+  const cfg={
+    app_title:document.getElementById('cfgTitle').value,
+    badge_text:document.getElementById('cfgBadge').value,
+    bg_image:document.getElementById('cfgBgImg').value,
+    theme_color:document.getElementById('cfgThemeColor').value,
+    bg_color:document.getElementById('cfgBgColor').value,
+    notice:document.getElementById('cfgNotice').value,
+    tt_pass:document.getElementById('cfgTtPass').value,
+    admin_pass:document.getElementById('cfgAdmPass').value,
+    tt_enabled:document.getElementById('cfgTtEn').checked,
+    maintenance:document.getElementById('cfgMaint').checked
+  };
   const r=await fetch('/api/admin/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:currentAdminPass,config:cfg})});
   const d=await r.json();
-  if(d.ok){document.getElementById('uiTitle').innerText=d.config.app_title;document.getElementById('uiBadge').innerText=d.config.badge_text;const n=document.getElementById('uiNotice');n.innerText=d.config.notice;n.style.display=d.config.notice?'block':'none';const msg=document.getElementById('cfgMsg');msg.style.display='block';setTimeout(()=>msg.style.display='none',2500)}
+  if(d.ok){
+    currentAdminPass=d.config.admin_pass;
+    document.documentElement.style.setProperty('--theme',d.config.theme_color);
+    document.documentElement.style.setProperty('--bg',d.config.bg_color);
+    if(d.config.bg_image){
+      document.body.style.backgroundImage=`linear-gradient(rgba(2,6,23,.78),rgba(2,6,23,.85)),url('${d.config.bg_image}')`;
+      document.body.style.backgroundSize='cover';
+    }else{document.body.style.backgroundImage='none'}
+    document.getElementById('uiTitle').innerText=d.config.app_title;
+    document.getElementById('uiBadge').innerText=d.config.badge_text;
+    const n=document.getElementById('uiNotice');n.innerText=d.config.notice;n.style.display=d.config.notice?'block':'none';
+    const msg=document.getElementById('cfgMsg');msg.style.display='block';setTimeout(()=>msg.style.display='none',2500);
+  }
 }
 async function clearAdminLogs(){await fetch('/api/admin/clear_logs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:currentAdminPass})});refreshAdmin()}
 
