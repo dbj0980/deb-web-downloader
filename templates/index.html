@@ -45,7 +45,7 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
 .bottom-tt-bar{margin-top:20px;padding-top:14px;border-top:1px dashed #334155}
 .tt-entry-btn{width:100%;padding:11px;border-radius:14px;background:linear-gradient(135deg,rgba(236,72,153,.18),rgba(99,102,241,.18));border:1px solid rgba(236,72,153,.45);color:#f472b6;font-size:13px;font-weight:800;cursor:pointer;letter-spacing:.4px}
 
-/* TikTok 2x2 Grid App (এক স্ক্রিনে ৪টি কার্ড থাকবে, নিচে স্ক্রল করলে আরও আসবে) */
+/* TikTok 2x2 Grid App (দুটো পাশাপাশি, এক স্ক্রিনে ৪টি কার্ড, নিচে স্ক্রল করলে আরও আসবে) */
 #ttApp{display:none;position:fixed;inset:0;background:#09090b;z-index:40;flex-direction:column}
 .tt-header{padding:10px 12px 8px;background:#09090b;border-bottom:1px solid #1e293b}
 .tt-hbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -57,28 +57,35 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
 .chip{background:#18181b;border:1px solid #27272a;color:#e4e4e7;padding:5px 11px;border-radius:16px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
 .chip.active{background:#fff;color:#09090b;border-color:#fff}
 
-/* 2x2 Grid Container (এক স্ক্রিনে ৪টা দেখাবে) */
-.tt-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;align-content:start}
-.tt-card{position:relative;height:calc((100vh - 134px) / 2);min-height:220px;background:#18181b;border-radius:10px;overflow:hidden;cursor:pointer}
+/* 2x2 Grid Container */
+.tt-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;padding:5px;align-content:start}
+.tt-card{position:relative;height:calc((100vh - 134px) / 2);min-height:220px;background:#18181b;border-radius:12px;overflow:hidden;cursor:pointer}
 .tt-card img{width:100%;height:100%;object-fit:cover;display:block}
 .ai-badge{position:absolute;top:7px;left:7px;background:rgba(236,72,153,.9);color:#fff;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:6px}
-.tt-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.94) 0%,rgba(0,0,0,.25) 45%,transparent 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:9px;text-align:left}
+.tt-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.94) 0%,rgba(0,0,0,.22) 45%,transparent 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:9px;text-align:left}
 .tt-ctitle{font-size:12px;font-weight:700;color:#fff;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 4px #000}
-.tt-author-row{display:flex;align-items:center;gap:5px;margin-top:5px;background:rgba(255,255,255,.14);padding:3px 7px;border-radius:12px;width:fit-content;max-width:100%}
+.tt-author-row{display:flex;align-items:center;gap:5px;margin-top:5px;background:rgba(255,255,255,.15);padding:3px 7px;border-radius:12px;width:fit-content;max-width:100%}
 .tt-author-row img{width:16px;height:16px;border-radius:50%;object-fit:cover}
 .tt-cauthor{font-size:10.5px;color:#38bdf8;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ভিডিও প্লেয়ার ও নিচে Download অপশন পেজ */
-#ttWatchPage{display:none;position:fixed;inset:0;background:#09090b;z-index:60;flex-direction:column;overflow-y:auto}
-.watch-top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#09090b;border-bottom:1px solid #1e293b}
-.player-container{width:100%;max-height:56vh;background:#000;display:flex;justify-content:center;align-items:center}
-.player-container video{width:100%;max-height:56vh;object-fit:contain;background:#000;display:block}
-.watch-details{padding:14px;text-align:left}
-.watch-title{font-size:15px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:12px}
-.channel-bar{display:flex;justify-content:space-between;align-items:center;background:#18181b;padding:10px 12px;border-radius:14px;margin-bottom:12px;cursor:pointer;border:1px solid #27272a}
-.channel-left{display:flex;align-items:center;gap:10px}
-.channel-left img{width:40px;height:40px;border-radius:50%;object-fit:cover}
-.yt-dl-main-btn{width:100%;padding:13px;border-radius:24px;background:linear-gradient(135deg,#ec4899,#6366f1);color:#fff;font-size:15px;font-weight:800;border:none;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px}
+/* মোটামুটি ফুল-স্ক্রিন প্লেয়ার + পাশে Download ও Profile অপশন */
+#ttFullPlayer{display:none;position:fixed;inset:0;background:#000;z-index:60;flex-direction:column}
+.fp-top{position:absolute;top:12px;left:12px;right:12px;z-index:65;display:flex;justify-content:space-between;align-items:center}
+.fp-video-wrap{position:relative;width:100%;height:78vh;background:#000;display:flex;justify-content:center;align-items:center}
+.fp-video-wrap video{width:100%;height:100%;object-fit:contain;background:#000}
+
+/* ভিডিওর ডানপাশে ভাসমান Profile ও Download বাটন */
+.fp-side-actions{position:absolute;right:12px;bottom:20px;z-index:65;display:flex;flex-direction:column;gap:14px;align-items:center}
+.fp-side-btn{display:flex;flex-direction:column;align-items:center;background:rgba(15,23,42,.82);border:1.5px solid #38bdf8;color:#fff;padding:10px;border-radius:50%;width:52px;height:52px;justify-content:center;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.8)}
+.fp-side-btn img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.fp-side-lbl{font-size:10.5px;font-weight:800;color:#fff;margin-top:3px;text-shadow:0 1px 4px #000}
+
+/* নিচের কন্ট্রোল ও বড় Download বার */
+.fp-bottom-bar{flex:1;background:#0f172a;border-top:1px solid #1e293b;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.fp-title{font-size:13px;font-weight:700;color:#f1f5f9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fp-btn-row{display:flex;gap:8px;margin-top:8px}
+.fp-dl-btn{flex:2;padding:11px;border-radius:14px;background:linear-gradient(135deg,#ec4899,#6366f1);color:#fff;font-size:14px;font-weight:800;border:none;cursor:pointer}
+.fp-prof-btn{flex:1;padding:11px;border-radius:14px;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;font-size:13px;font-weight:800;cursor:pointer}
 
 /* ক্রিয়েটর প্রোফাইল ভিউ (2x2 Grid) */
 #ttProfileView{display:none;position:fixed;inset:0;background:#09090b;z-index:70;flex-direction:column}
@@ -89,7 +96,7 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
 <body>
 <div class="wm"><span>DEBJIT BISWAS</span><span>DEBJIT BISWAS</span><span>DEBJIT BISWAS</span></div>
 
-<!-- হোম পেজ -->
+<!-- হোম পেজ (All Video Downloader) -->
 <div id="mainApp" class="card">
   <div class="top">
     <button type="button" class="tbtn" onclick="openM('hMod')">🕒 History</button>
@@ -99,7 +106,7 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
   <div id="uiNotice" class="notice" style="{{ 'display:block' if cfg.notice else '' }}">{{ cfg.notice }}</div>
   <h1 id="uiTitle">{{ cfg.app_title }}</h1>
   <p id="uiSub" class="sub">{{ cfg.subtitle }}</p>
-  <input type="text" id="urlIn" placeholder="এখানে ভিডিও লিঙ্ক পেস্ট করুন...">
+  <input type="text" id="urlIn" placeholder="TikTok, YouTube, FB, Insta লিঙ্ক পেস্ট করুন...">
   <button type="button" class="btn" onclick="getVid()">⬇️ ডাউনলোড অপশন দেখুন</button>
   <div id="ldr" style="display:none;color:#38bdf8;margin-top:14px;font-weight:700">⏳ লোড হচ্ছে, অপেক্ষা করুন...</div>
   <div id="err"></div>
@@ -126,7 +133,7 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
   </div>
 </div>
 
-<!-- TikTok 2x2 Grid App (এক স্ক্রিনে ৪টি কার্ড থাকবে) -->
+<!-- TikTok 2x2 Grid App (এক স্ক্রিনে ৪টি কার্ড থাকবে, নিচে স্ক্রল করলে আরও আসবে) -->
 <div id="ttApp">
   <div class="tt-header">
     <div class="tt-hbar">
@@ -151,29 +158,37 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
   <div id="ttGrid" class="tt-grid"></div>
 </div>
 
-<!-- ভিডিও প্লেয়ার পেজ (ওপরে TikTok ভিডিও চলবে + নিচে Download বাটন) -->
-<div id="ttWatchPage">
-  <div class="watch-top">
-    <button type="button" class="tbtn" onclick="closeWatchPage()">⬅️ Back to TikTok</button>
-    <span style="font-size:12px;color:#f472b6;font-weight:700">TIKTOK HD PLAYER</span>
+<!-- মোটামুটি ফুল-স্ক্রিন প্লেয়ার + পাশে Download ও Profile অপশন -->
+<div id="ttFullPlayer">
+  <div class="fp-top">
+    <button type="button" class="tbtn" style="background:rgba(15,23,42,.85)" onclick="closeFullPlayer()">⬅️ Back</button>
+    <span class="pill" style="margin:0;background:rgba(15,23,42,.85)">🤖 TIKTOK AI HD</span>
   </div>
 
-  <div id="playerArea" class="player-container"></div>
+  <div class="fp-video-wrap">
+    <video id="fpVideo" controls autoplay playsinline loop></video>
 
-  <div class="watch-details">
-    <div id="watchTitle" class="watch-title"></div>
-
-    <div id="watchChannelBar" class="channel-bar">
-      <div class="channel-left">
-        <img id="watchAvatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
-        <div>
-          <div id="watchAuthor" style="font-size:14px;font-weight:700;color:#fff"></div>
-          <div style="font-size:11px;color:#38bdf8">TikTok প্রোফাইলের সব ভিডিও দেখুন ➡️</div>
-        </div>
+    <!-- ভিডিওর ডানপাশে Profile এবং Download বাটন -->
+    <div class="fp-side-actions">
+      <div style="text-align:center">
+        <button type="button" class="fp-side-btn" id="fpSideProfBtn" style="padding:0;overflow:hidden">
+          <img id="fpSideAvatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+        </button>
+        <div class="fp-side-lbl">Profile</div>
+      </div>
+      <div style="text-align:center">
+        <button type="button" class="fp-side-btn" onclick="openWatchDownloadModal()">⬇️</button>
+        <div class="fp-side-lbl">Download</div>
       </div>
     </div>
+  </div>
 
-    <button type="button" class="yt-dl-main-btn" onclick="openWatchDownloadModal()">⬇️ Download Video / Audio</button>
+  <div class="fp-bottom-bar">
+    <div id="fpTitle" class="fp-title"></div>
+    <div class="fp-btn-row">
+      <button type="button" class="fp-prof-btn" id="fpBottomProfBtn">👤 Profile</button>
+      <button type="button" class="fp-dl-btn" onclick="openWatchDownloadModal()">⬇️ Download Video / MP3</button>
+    </div>
   </div>
 </div>
 
@@ -299,7 +314,7 @@ function quickSearch(term,el){
   loadTT();
 }
 
-// 2x2 Grid কার্ড রেন্ডার করা (এক স্ক্রিনে ৪টি কার্ড থাকবে)
+// দুটো পাশাপাশি (2x2 Grid — এক স্ক্রিনে ৪টি কার্ড, নিচে স্ক্রল করলে আরও আসবে)
 function render2x2GridCards(vids,container){
   container.innerHTML='';
   vids.forEach(v=>{
@@ -320,14 +335,13 @@ function render2x2GridCards(vids,container){
         e.stopPropagation();
         openCreatorProfile(v.unique_id,v.author,av);
       }else{
-        openWatchPage(v);
+        openFullPlayer(v);
       }
     };
     container.appendChild(card);
   });
 }
 
-// শুধুমাত্র TikTok-এর AI ভিডিও লোড ও সার্চ (ব্রাউজার প্রক্সি + সার্ভার ৩-ইঞ্জিন)
 async function loadTT(){
   const rawQ=document.getElementById('ttQ').value.trim();
   const searchQ=!rawQ?'ai generated video':(rawQ.toLowerCase().includes('ai')?rawQ:`${rawQ} ai`);
@@ -351,7 +365,6 @@ async function loadTT(){
     }).filter(x=>x.play);
   };
 
-  // ১. ব্রাউজার + CORS টানেল (আপনার ফোনের নেটওয়ার্ক দিয়ে দ্রুত লোড হবে)
   for(const u of [targetApi,`https://corsproxy.io/?${encodeURIComponent(targetApi)}`,`https://api.allorigins.win/raw?url=${encodeURIComponent(targetApi)}`]){
     try{
       const r=await fetch(u);
@@ -360,7 +373,6 @@ async function loadTT(){
     }catch(e){}
   }
 
-  // ২. সার্ভার TikTok ইঞ্জিন ব্যাকআপ
   if(!vids.length){
     try{
       const sr=await fetch('/api/tt_feed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQ})});
@@ -377,31 +389,32 @@ async function loadTT(){
   render2x2GridCards(vids,grid);
 }
 
-// ভিডিও প্লেয়ার পেজ ওপেন করা (ওপরে TikTok ভিডিও চলবে + নিচে Download বাটন)
-function openWatchPage(v){
+// ভিডিওতে ক্লিক করলে মোটামুটি ফুল স্ক্রিনে চলবে + পাশে Download ও Profile বাটন থাকবে
+function openFullPlayer(v){
   currentWatchVideo=v;
-  const page=document.getElementById('ttWatchPage');
-  const playerArea=document.getElementById('playerArea');
+  const fp=document.getElementById('ttFullPlayer');
+  const vid=document.getElementById('fpVideo');
+  vid.src='/proxy_stream?url='+encodeURIComponent(v.play);
+  vid.poster=v.cover||'';
+  vid.play().catch(()=>{});
 
-  playerArea.innerHTML=`<video src="/proxy_stream?url=${encodeURIComponent(v.play)}" poster="${v.cover||''}" controls autoplay playsinline></video>`;
-
-  document.getElementById('watchTitle').innerText=v.title;
   const av=v.avatar||'https://cdn-icons-png.flaticon.com/512/149/149071.png';
-  document.getElementById('watchAvatar').src=av;
-  document.getElementById('watchAuthor').innerText=`${v.author} (@${v.unique_id||'creator'})`;
-  document.getElementById('watchChannelBar').onclick=()=>{
-    if(v.unique_id)openCreatorProfile(v.unique_id,v.author,av);
-  };
+  document.getElementById('fpSideAvatar').src=av;
+  document.getElementById('fpTitle').innerText=`@${v.unique_id||v.author} — ${v.title}`;
 
-  page.style.display='flex';
+  const goProf=()=>{if(v.unique_id)openCreatorProfile(v.unique_id,v.author,av)};
+  document.getElementById('fpSideProfBtn').onclick=goProf;
+  document.getElementById('fpBottomProfBtn').onclick=goProf;
+
+  fp.style.display='flex';
 }
 
-function closeWatchPage(){
-  document.getElementById('playerArea').innerHTML='';
-  document.getElementById('ttWatchPage').style.display='none';
+function closeFullPlayer(){
+  const vid=document.getElementById('fpVideo');
+  vid.pause();vid.src='';
+  document.getElementById('ttFullPlayer').style.display='none';
 }
 
-// Download বাটনে চাপ দিলে কোয়ালিটি অপশন (1080p, 720p, MP3) দেখাবে
 function openWatchDownloadModal(){
   if(!currentWatchVideo)return;
   const v=currentWatchVideo;
@@ -416,9 +429,9 @@ function openWatchDownloadModal(){
   openM('qualityModal');
 }
 
-// TikTok ক্রিয়েটরের প্রোফাইলে গিয়ে তার ছাড়া সব ভিডিও 2x2 গ্রিডে দেখা
+// প্রোফাইল অপশন টিপলে প্রোফাইলে ঢুকে তার সব ভিডিও 2x2 গ্রিডে দেখা ও ডাউনলোড করা
 async function openCreatorProfile(uniqueId,nickname,avatar){
-  closeWatchPage();
+  closeFullPlayer();
   const pv=document.getElementById('ttProfileView');
   const pGrid=document.getElementById('profGrid');
   const pLdr=document.getElementById('profLdr');
