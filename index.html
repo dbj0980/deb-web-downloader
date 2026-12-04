@@ -3,176 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deb Web Downloader</title>
+    <title>Deb Web Downloader | Debjit Biswas</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#020617">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #0f172a, #1e293b);
-            color: #fff;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+            font-family: 'Hind Siliguri', 'Poppins', sans-serif;
+            background: #020617;
+            background-image: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 40%), radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.18), transparent 45%);
+            color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px; position: relative; overflow-x: hidden;
         }
-        .container {
-            background: rgba(30, 41, 59, 0.9);
-            padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            width: 100%;
-            max-width: 550px;
-            text-align: center;
-            border: 1px solid #334155;
+        .bg-watermark {
+            position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-around; align-items: center; pointer-events: none; z-index: 0; user-select: none;
+        }
+        .bg-watermark span {
+            font-family: 'Cinzel', 'Poppins', sans-serif; font-size: clamp(32px, 9vw, 80px); font-weight: 900; letter-spacing: 10px;
+            color: rgba(255, 255, 255, 0.035); white-space: nowrap; transform: rotate(-16deg);
+        }
+        .card {
+            position: relative; z-index: 1; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.14); border-top: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 28px; padding: 28px 20px; width: 100%; max-width: 480px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.85); text-align: center;
+        }
+        .prime-pill {
+            display: inline-block; background: linear-gradient(90deg, rgba(245, 158, 11, 0.15), rgba(56, 189, 248, 0.15));
+            color: #fbbf24; padding: 5px 14px; border-radius: 30px; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px; border: 1px solid rgba(251, 191, 36, 0.35);
         }
         h1 {
-            margin-bottom: 10px;
-            color: #38bdf8;
-            font-size: 26px;
-            letter-spacing: 0.5px;
+            font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 800;
+            background: linear-gradient(135deg, #fff 10%, #38bdf8 50%, #c084fc 90%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
         }
-        p {
-            color: #94a3b8;
-            font-size: 14px;
-            margin-bottom: 20px;
-        }
-        .input-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
+        .subtitle { color: #94a3b8; font-size: 13.5px; margin-bottom: 14px; }
+        .platforms { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+        .platforms span { background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(148, 163, 184, 0.2); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; color: #e2e8f0; }
+        .input-group { position: relative; margin-bottom: 14px; }
         input {
-            flex: 1;
-            padding: 12px 15px;
-            border-radius: 8px;
-            border: 1px solid #475569;
-            background: #0f172a;
-            color: #fff;
-            font-size: 15px;
-            outline: none;
+            width: 100%; padding: 15px 44px 15px 16px; border-radius: 16px; border: 1.5px solid rgba(71, 85, 105, 0.6);
+            background: rgba(2, 6, 23, 0.85); color: #fff; font-size: 15px; outline: none;
         }
-        input:focus {
-            border-color: #38bdf8;
+        input:focus { border-color: #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.25); }
+        .clear-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: #334155; color: #fff; border: none; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; cursor: pointer; display: none; }
+        .main-btn {
+            width: 100%; padding: 15px; border: none; border-radius: 16px; background: linear-gradient(135deg, #0ea5e9, #6366f1, #8b5cf6);
+            color: white; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
         }
-        button {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 8px;
-            background: #0284c7;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-        button:hover {
-            background: #0369a1;
-        }
-        #loader {
-            display: none;
-            color: #38bdf8;
-            margin: 15px 0;
-            font-weight: bold;
-        }
-        #result {
-            display: none;
-            margin-top: 20px;
-        }
-        video {
-            width: 100%;
-            border-radius: 12px;
-            background: #000;
-            margin-top: 10px;
-        }
-        .download-btn {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 10px 25px;
-            background: #10b981;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
-        }
-        .download-btn:hover {
-            background: #059669;
-        }
-        .error {
-            color: #f87171;
-            margin-top: 10px;
-        }
-        .footer {
-            margin-top: 25px;
-            font-size: 12px;
-            color: #64748b;
-        }
+        #loader { display: none; margin: 20px 0; color: #38bdf8; font-weight: 600; font-size: 14px; }
+        .spinner { width: 34px; height: 34px; border: 3px solid rgba(56, 189, 248, 0.15); border-top-color: #38bdf8; border-right-color: #c084fc; border-radius: 50%; animation: spin 0.75s linear infinite; margin: 0 auto 10px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #errorMsg { color: #fda4af; background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35); padding: 11px; border-radius: 14px; margin-top: 14px; font-size: 13.5px; display: none; }
+        #result { display: none; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: left; }
+        .media-card { display: flex; gap: 12px; align-items: center; background: rgba(2, 6, 23, 0.75); padding: 10px; border-radius: 16px; border: 1px solid rgba(56, 189, 248, 0.25); margin-bottom: 14px; }
+        .thumb { width: 96px; height: 64px; object-fit: cover; border-radius: 10px; background: #1e293b; flex-shrink: 0; }
+        .video-title { font-size: 14px; font-weight: 600; color: #f8fafc; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .section-title { font-size: 12px; color: #38bdf8; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.8px; }
+        .quality-list { display: flex; flex-direction: column; gap: 9px; }
+        .q-row { display: flex; justify-content: space-between; align-items: center; background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(71, 85, 105, 0.45); padding: 11px 14px; border-radius: 14px; text-decoration: none; color: #fff; }
+        .q-info { display: flex; align-items: center; gap: 10px; }
+        .tag { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+        .tag-mp4 { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .tag-mp3 { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .size-text { font-size: 12px; color: #94a3b8; font-weight: 600; }
+        .dl-pill { background: linear-gradient(135deg, #0ea5e9, #3b82f6); color: #fff; padding: 6px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; }
+        .footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; color: #94a3b8; }
+        .footer strong { background: linear-gradient(90deg, #38bdf8, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
     </style>
 </head>
 <body>
-
-<div class="container">
+<div class="bg-watermark"><span>DEBJIT BISWAS</span><span>DEBJIT BISWAS</span><span>DEBJIT BISWAS</span></div>
+<div class="card">
+    <div class="prime-pill">👑 PRIME EDITION • ULTRA HD</div>
     <h1>⚡ Deb Web Downloader</h1>
-    <p>YouTube, Instagram বা Facebook-এর ভিডিও লিঙ্ক নিচে পেস্ট করুন</p>
-    
+    <p class="subtitle">যেকোনো ভিডিও লিঙ্ক শেয়ার বা পেস্ট করে পছন্দের কোয়ালিটি বেছে নিন</p>
+    <div class="platforms"><span>TikTok HD</span><span>YouTube</span><span>Instagram</span><span>Facebook</span></div>
     <div class="input-group">
-        <input type="text" id="videoUrl" placeholder="এখানে ভিডিও লিঙ্ক পেস্ট করুন...">
-        <button onclick="fetchVideo()">চালান</button>
+        <input type="text" id="videoUrl" placeholder="এখানে ভিডিও লিঙ্ক পেস্ট করুন..." oninput="toggleClear()">
+        <button id="clearBtn" class="clear-btn" onclick="clearInput()">✕</button>
     </div>
-
-    <div id="loader">⏳ ভিডিও লোড হচ্ছে, একটু অপেক্ষা করুন...</div>
-    <div id="errorMsg" class="error"></div>
-
+    <button class="main-btn" onclick="fetchFormats()">⬇️ ডাউনলোড অপশন দেখুন</button>
+    <div id="loader"><div class="spinner"></div>সব HD কোয়ালিটি খোঁজা হচ্ছে...</div>
+    <div id="errorMsg"></div>
     <div id="result">
-        <h3 id="videoTitle" style="font-size: 16px; color: #e2e8f0;"></h3>
-        <video id="videoPlayer" controls autoplay></video>
-        <br>
-        <a id="downloadLink" class="download-btn" href="#" target="_blank" download>⬇️ ভিডিও ডাউনলোড করুন</a>
+        <div class="media-card"><img id="videoThumb" class="thumb" src="" alt=""><div id="videoTitle" class="video-title"></div></div>
+        <div class="section-title">পছন্দের কোয়ালিটি সিলেক্ট করুন:</div>
+        <div id="qualityList" class="quality-list"></div>
     </div>
-
-    <div class="footer">Powered by Debjit Biswas</div>
+    <div class="footer">Designed & Owned by <strong>DEBJIT BISWAS</strong></div>
 </div>
-
 <script>
-    async function fetchVideo() {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+    function toggleClear() { document.getElementById('clearBtn').style.display = document.getElementById('videoUrl').value ? 'block' : 'none'; }
+    function clearInput() { document.getElementById('videoUrl').value = ''; toggleClear(); document.getElementById('result').style.display = 'none'; document.getElementById('errorMsg').style.display = 'none'; }
+    window.addEventListener('DOMContentLoaded', () => {
+        const p = new URLSearchParams(window.location.search);
+        const m = (p.get('url') || p.get('text') || '').match(/https?:\/\/[^\s]+/);
+        if (m) { document.getElementById('videoUrl').value = m[0]; toggleClear(); fetchFormats(); }
+    });
+    async function fetchFormats() {
         const url = document.getElementById('videoUrl').value.trim();
-        const loader = document.getElementById('loader');
-        const result = document.getElementById('result');
-        const errorMsg = document.getElementById('errorMsg');
-
-        if (!url) {
-            errorMsg.innerText = "আগে একটি লিঙ্ক পেস্ট করুন স্যার!";
-            return;
-        }
-
-        errorMsg.innerText = "";
-        result.style.display = "none";
-        loader.style.display = "block";
-
+        const loader = document.getElementById('loader'), result = document.getElementById('result'), err = document.getElementById('errorMsg'), list = document.getElementById('qualityList');
+        if (!url) { err.innerText = "⚠️ দয়া করে আগে একটি লিঙ্ক পেস্ট করুন স্যার!"; err.style.display = "block"; return; }
+        err.style.display = "none"; result.style.display = "none"; loader.style.display = "block";
         try {
-            const response = await fetch('/get_video', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url: url })
-            });
-
-            const data = await response.json();
-            loader.style.display = "none";
-
-            if (data.error) {
-                errorMsg.innerText = data.error;
-            } else {
+            const res = await fetch('/get_formats', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url}) });
+            const data = await res.json(); loader.style.display = "none";
+            if (data.error) { err.innerText = data.error; err.style.display = "block"; }
+            else {
                 document.getElementById('videoTitle').innerText = data.title;
-                const player = document.getElementById('videoPlayer');
-                player.src = data.video_url;
-                document.getElementById('downloadLink').href = data.video_url;
+                document.getElementById('videoThumb').src = data.thumbnail || 'https://cdn-icons-png.flaticon.com/512/724/724933.png';
+                list.innerHTML = "";
+                const t = encodeURIComponent(data.title);
+                data.formats.forEach(i => {
+                    list.innerHTML += `<a class="q-row" href="/download?type=${i.type}&url=${encodeURIComponent(i.url)}&title=${t}"><div class="q-info"><span class="tag ${i.type==='mp3'?'tag-mp3':'tag-mp4'}">${i.type==='mp3'?'🎵':'🎬'} ${i.label}</span><span class="size-text">${i.size}</span></div><span class="dl-pill">⬇️ Download</span></a>`;
+                });
                 result.style.display = "block";
             }
-        } catch (err) {
-            loader.style.display = "none";
-            errorMsg.innerText = "সার্ভারের সাথে সংযোগ করা যাচ্ছে না!";
-        }
+        } catch (e) { loader.style.display = "none"; err.innerText = "⚠️ সার্ভারের সাথে সংযোগ করা যাচ্ছে না!"; err.style.display = "block"; }
     }
 </script>
-
 </body>
 </html>
