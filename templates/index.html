@@ -15,50 +15,29 @@
             background-image: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 40%), radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.18), transparent 45%);
             color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px; position: relative; overflow-x: hidden;
         }
-        .bg-watermark {
-            position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-around; align-items: center; pointer-events: none; z-index: 0; user-select: none;
-        }
-        .bg-watermark span {
-            font-family: 'Cinzel', 'Poppins', sans-serif; font-size: clamp(32px, 9vw, 80px); font-weight: 900; letter-spacing: 10px;
-            color: rgba(255, 255, 255, 0.035); white-space: nowrap; transform: rotate(-16deg);
-        }
+        .bg-watermark { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-around; align-items: center; pointer-events: none; z-index: 0; user-select: none; }
+        .bg-watermark span { font-family: 'Cinzel', 'Poppins', sans-serif; font-size: clamp(32px, 9vw, 80px); font-weight: 900; letter-spacing: 10px; color: rgba(255, 255, 255, 0.035); white-space: nowrap; transform: rotate(-16deg); }
         .card {
-            position: relative; z-index: 1; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(22px);
+            position: relative; z-index: 1; background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(22px);
             border: 1px solid rgba(255, 255, 255, 0.14); border-top: 1px solid rgba(56, 189, 248, 0.45);
             border-radius: 28px; padding: 22px 20px 26px; width: 100%; max-width: 480px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.85); text-align: center;
         }
-        /* টপ বার (History ও Settings বাটন) */
-        .top-bar {
-            display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
-        }
-        .icon-btn {
-            background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.25); color: #e2e8f0;
-            padding: 7px 13px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s;
-        }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .icon-btn { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.25); color: #e2e8f0; padding: 7px 13px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; }
         .icon-btn:hover { border-color: #38bdf8; color: #38bdf8; }
-
         .prime-pill {
-            display: inline-block; background: linear-gradient(90deg, rgba(245, 158, 11, 0.15), rgba(56, 189, 248, 0.15));
-            color: #fbbf24; padding: 5px 14px; border-radius: 30px; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; border: 1px solid rgba(251, 191, 36, 0.35);
+            display: inline-block; background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(236, 72, 153, 0.18));
+            color: #fbbf24; padding: 5px 15px; border-radius: 30px; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; margin-bottom: 8px; border: 1px solid rgba(251, 191, 36, 0.4);
         }
-        h1 {
-            font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 800;
-            background: linear-gradient(135deg, #fff 10%, #38bdf8 50%, #c084fc 90%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
-        }
+        h1 { font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 800; background: linear-gradient(135deg, #fff 10%, #38bdf8 50%, #c084fc 90%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px; }
         .subtitle { color: #94a3b8; font-size: 13.5px; margin-bottom: 14px; }
         .platforms { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
         .platforms span { background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(148, 163, 184, 0.2); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; color: #e2e8f0; }
         .input-group { position: relative; margin-bottom: 14px; }
-        input {
-            width: 100%; padding: 15px 44px 15px 16px; border-radius: 16px; border: 1.5px solid rgba(71, 85, 105, 0.6);
-            background: rgba(2, 6, 23, 0.85); color: #fff; font-size: 15px; outline: none;
-        }
+        input { width: 100%; padding: 14px 44px 14px 16px; border-radius: 16px; border: 1.5px solid rgba(71, 85, 105, 0.6); background: rgba(2, 6, 23, 0.9); color: #fff; font-size: 15px; outline: none; }
         input:focus { border-color: #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.25); }
         .clear-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: #334155; color: #fff; border: none; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; cursor: pointer; display: none; }
-        .main-btn {
-            width: 100%; padding: 15px; border: none; border-radius: 16px; background: linear-gradient(135deg, #0ea5e9, #6366f1, #8b5cf6);
-            color: white; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
-        }
+        .main-btn { width: 100%; padding: 14px; border: none; border-radius: 16px; background: linear-gradient(135deg, #0ea5e9, #6366f1, #8b5cf6); color: white; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4); }
         #loader { display: none; margin: 20px 0; color: #38bdf8; font-weight: 600; font-size: 14px; }
         .spinner { width: 34px; height: 34px; border: 3px solid rgba(56, 189, 248, 0.15); border-top-color: #38bdf8; border-right-color: #c084fc; border-radius: 50%; animation: spin 0.75s linear infinite; margin: 0 auto 10px; }
         @keyframes spin { to { transform: rotate(360deg); } }
@@ -79,39 +58,57 @@
         .footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; color: #94a3b8; }
         .footer strong { background: linear-gradient(90deg, #38bdf8, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
 
-        /* পপ-আপ মডাল (History ও Settings) */
-        .modal {
-            display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(10px);
-            z-index: 50; justify-content: center; align-items: center; padding: 16px;
-        }
-        .modal-box {
-            background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 24px;
-            padding: 22px; width: 100%; max-width: 420px; text-align: left; box-shadow: 0 25px 50px rgba(0,0,0,0.9);
-        }
+        /* মডাল (History ও Settings) */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(12px); z-index: 50; justify-content: center; align-items: center; padding: 16px; }
+        .modal-box { background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 24px; padding: 22px; width: 100%; max-width: 420px; text-align: left; box-shadow: 0 25px 50px rgba(0,0,0,0.9); max-height: 90vh; overflow-y: auto; }
         .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #1e293b; padding-bottom: 10px; }
         .modal-head h3 { font-size: 17px; color: #38bdf8; }
         .close-modal { background: #1e293b; color: #fff; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-weight: bold; }
         .hist-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
         .hist-item { background: #020617; border: 1px solid #1e293b; padding: 10px 12px; border-radius: 12px; cursor: pointer; }
-        .hist-item:hover { border-color: #38bdf8; }
         .hist-title { font-size: 13px; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .hist-url { font-size: 11px; color: #38bdf8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
         .clear-hist-btn { width: 100%; margin-top: 12px; padding: 10px; background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); border-radius: 12px; font-weight: 700; cursor: pointer; }
         .dev-card { background: #020617; border: 1px solid #1e293b; padding: 16px; border-radius: 16px; text-align: center; }
-        .dev-avatar { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; margin: 0 auto 10px; color: #fff; }
-        .mail-btn { display: inline-block; margin-top: 12px; padding: 10px 18px; background: linear-gradient(135deg, #0284c7, #6366f1); color: #fff; text-decoration: none; border-radius: 12px; font-size: 13px; font-weight: 700; }
+        .dev-avatar { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; margin: 0 auto 8px; color: #fff; }
+        .mail-btn { display: inline-block; margin-top: 10px; padding: 9px 16px; background: linear-gradient(135deg, #0284c7, #6366f1); color: #fff; text-decoration: none; border-radius: 12px; font-size: 13px; font-weight: 700; }
+
+        /* Access TikTok Prime আনলক বক্স (Settings-এর নিচে) */
+        .unlock-box { margin-top: 16px; background: linear-gradient(145deg, rgba(236, 72, 153, 0.1), rgba(56, 189, 248, 0.1)); border: 1px solid rgba(236, 72, 153, 0.35); padding: 15px; border-radius: 16px; text-align: center; }
+        .unlock-box h4 { color: #f472b6; font-size: 15px; margin-bottom: 6px; }
+        .unlock-box p { color: #94a3b8; font-size: 12px; margin-bottom: 10px; }
+        .unlock-row { display: flex; gap: 8px; }
+        .unlock-row input { padding: 10px 12px; font-size: 14px; border-radius: 12px; }
+        .unlock-row button { padding: 10px 16px; border: none; border-radius: 12px; background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+        /* লুকানো TikTok Prime প্লেয়ার মোড (শুধু পাসওয়ার্ড দিলে খুলবে) */
+        #tiktokPrimeApp { display: none; width: 100%; max-width: 480px; position: relative; z-index: 2; }
+        .tt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .tt-search { display: flex; gap: 8px; margin-bottom: 14px; }
+        .tt-search input { padding: 12px 14px; font-size: 14px; }
+        .tt-search button { padding: 12px 16px; border: none; border-radius: 14px; background: linear-gradient(135deg, #ec4899, #06b6d4); color: #fff; font-weight: 700; cursor: pointer; }
+        .tt-player-wrap { background: #000; border-radius: 20px; overflow: hidden; border: 1px solid #334155; margin-bottom: 14px; display: none; }
+        .tt-player-wrap video { width: 100%; max-height: 440px; display: block; background: #000; }
+        .tt-now-bar { padding: 12px; background: #0f172a; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .tt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 420px; overflow-y: auto; }
+        .tt-card { background: #020617; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden; cursor: pointer; text-align: left; }
+        .tt-card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+        .tt-card-info { padding: 8px; }
+        .tt-card-title { font-size: 12px; color: #f1f5f9; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .tt-card-author { font-size: 11px; color: #38bdf8; margin-top: 3px; }
     </style>
 </head>
 <body>
 <div class="bg-watermark"><span>DEBJIT BISWAS</span><span>DEBJIT BISWAS</span><span>DEBJIT BISWAS</span></div>
 
-<div class="card">
+<!-- মূল পাবলিক ডাউনলোডার অ্যাপ -->
+<div id="mainApp" class="card">
     <div class="top-bar">
         <button class="icon-btn" onclick="openModal('historyModal')">🕒 History</button>
         <button class="icon-btn" onclick="openModal('settingsModal')">⚙️ Settings</button>
     </div>
 
-    <div class="prime-pill">👑 PRIME EDITION • ULTRA HD</div>
+    <div class="prime-pill">👑 WITH TIKTOK PRIME</div>
     <h1>⚡ Deb Web Downloader</h1>
     <p class="subtitle">যেকোনো ভিডিও লিঙ্ক শেয়ার বা পেস্ট করে পছন্দের কোয়ালিটি বেছে নিন</p>
     <div class="platforms"><span>TikTok HD</span><span>YouTube</span><span>Instagram</span><span>Facebook</span></div>
@@ -130,6 +127,29 @@
     <div class="footer">Designed & Owned by <strong>DEBJIT BISWAS</strong></div>
 </div>
 
+<!-- পাসওয়ার্ড DEBJIT@ দিলে এই গোপন TikTok Prime অ্যাপটি চালু হবে -->
+<div id="tiktokPrimeApp" class="card">
+    <div class="tt-header">
+        <span class="prime-pill" style="margin:0;">🎵 TIKTOK PRIME LIVE (NO VPN)</span>
+        <button class="icon-btn" onclick="location.reload()">🔒 Lock & Exit</button>
+    </div>
+    <div class="tt-search">
+        <input type="text" id="ttSearchInput" placeholder="TikTok ভিডিও বা গান সার্চ করুন..." onkeypress="if(event.key==='Enter') loadTikTokFeed()">
+        <button onclick="loadTikTokFeed()">🔍 Search</button>
+    </div>
+
+    <div id="ttPlayerBox" class="tt-player-wrap">
+        <video id="ttVideoPlayer" controls autoplay playsinline></video>
+        <div class="tt-now-bar">
+            <div id="ttNowTitle" style="font-size:12px; color:#e2e8f0; text-align:left; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+            <a id="ttDirectDl" class="dl-pill" style="text-decoration:none; white-space:nowrap;" href="#">⬇️ HD Save</a>
+        </div>
+    </div>
+
+    <div id="ttLoader" style="display:none; color:#38bdf8; margin:15px 0; font-weight:600;">⏳ TikTok লোড হচ্ছে...</div>
+    <div id="ttGrid" class="tt-grid"></div>
+</div>
+
 <!-- History Modal -->
 <div id="historyModal" class="modal" onclick="if(event.target===this) closeModal('historyModal')">
     <div class="modal-box">
@@ -142,7 +162,7 @@
     </div>
 </div>
 
-<!-- Settings / Developer Info Modal -->
+<!-- Settings Modal (নিচে Access TikTok পাসওয়ার্ড বক্সসহ) -->
 <div id="settingsModal" class="modal" onclick="if(event.target===this) closeModal('settingsModal')">
     <div class="modal-box">
         <div class="modal-head">
@@ -151,18 +171,31 @@
         </div>
         <div class="dev-card">
             <div class="dev-avatar">DB</div>
-            <div style="font-size:12px; color:#38bdf8; font-weight:700; letter-spacing:1px;">APP OWNER & DEVELOPER</div>
+            <div style="font-size:11px; color:#38bdf8; font-weight:700; letter-spacing:1px;">APP OWNER & DEVELOPER</div>
             <h2 style="font-size:20px; margin:4px 0; color:#fff;">Debjit Biswas</h2>
-            <p style="font-size:13px; color:#94a3b8; margin-top:8px;">যেকোনো প্রয়োজনে বা মতামত জানাতে নিচের ইমেইলে যোগাযোগ করুন:</p>
-            <div style="background:#0f172a; padding:8px 12px; border-radius:10px; margin-top:10px; font-size:13px; color:#fbbf24; border:1px solid #1e293b;">
+            <p style="font-size:12.5px; color:#94a3b8; margin-top:6px;">যেকোনো প্রয়োজনে বা মতামত জানাতে নিচের ইমেইলে যোগাযোগ করুন:</p>
+            <div style="background:#0f172a; padding:8px 12px; border-radius:10px; margin-top:8px; font-size:13px; color:#fbbf24; border:1px solid #1e293b;">
                 📧 db8114045@gmail.com
             </div>
             <a class="mail-btn" href="mailto:db8114045@gmail.com?subject=Deb%20Web%20Downloader%20Support">✉️ ইমেইল পাঠান</a>
+        </div>
+
+        <!-- Access TikTok Prime লক সেকশন -->
+        <div class="unlock-box">
+            <h4>🔐 Access TikTok Prime</h4>
+            <p>VPN ছাড়াই ডাইরেক্ট TikTok চালাতে সিক্রেট পাসওয়ার্ড দিন:</p>
+            <div class="unlock-row">
+                <input type="password" id="ttPassInput" placeholder="পাসওয়ার্ড লিখুন..." onkeypress="if(event.key==='Enter') unlockTikTok()">
+                <button onclick="unlockTikTok()">Submit</button>
+            </div>
+            <div id="passError" style="color:#fb7185; font-size:12px; margin-top:6px; display:none;">❌ ভুল পাসওয়ার্ড! সঠিক কোড দিন।</div>
         </div>
     </div>
 </div>
 
 <script>
+    let unlockedPassword = "";
+
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
     function toggleClear() { document.getElementById('clearBtn').style.display = document.getElementById('videoUrl').value ? 'block' : 'none'; }
     function clearInput() { document.getElementById('videoUrl').value = ''; toggleClear(); document.getElementById('result').style.display = 'none'; document.getElementById('errorMsg').style.display = 'none'; }
@@ -173,95 +206,61 @@
     }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-    function saveHistory(url, title) {
-        let hist = JSON.parse(localStorage.getItem('deb_dl_history') || '[]');
-        hist = hist.filter(item => item.url !== url);
-        hist.unshift({ url, title: title || 'Social Media Video', time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) });
-        if (hist.length > 25) hist.pop();
-        localStorage.setItem('deb_dl_history', JSON.stringify(hist));
-    }
-
-    function renderHistory() {
-        const list = document.getElementById('histList');
-        const hist = JSON.parse(localStorage.getItem('deb_dl_history') || '[]');
-        if (!hist.length) {
-            list.innerHTML = '<p style="color:#64748b; text-align:center; padding:20px 0; font-size:13px;">এখনো কোনো লিঙ্ক ব্যবহার করা হয়নি।</p>';
-            return;
+    // DEBJIT@ পাসওয়ার্ড চেক করে সরাসরি TikTok Prime খোলা (রিফ্রেশ করলে আবার লক হয়ে যাবে)
+    function unlockTikTok() {
+        const pass = document.getElementById('ttPassInput').value.trim();
+        const err = document.getElementById('passError');
+        if (pass === 'DEBJIT@') {
+            unlockedPassword = pass;
+            err.style.display = 'none';
+            document.getElementById('ttPassInput').value = '';
+            closeModal('settingsModal');
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('tiktokPrimeApp').style.display = 'block';
+            loadTikTokFeed();
+        } else {
+            err.style.display = 'block';
         }
-        list.innerHTML = hist.map(h => `
-            <div class="hist-item" onclick="useHistoryLink('${h.url}')">
-                <div class="hist-title">${h.title} <span style="color:#64748b; font-size:11px;">(${h.time})</span></div>
-                <div class="hist-url">${h.url}</div>
-            </div>
-        `).join('');
     }
 
-    function useHistoryLink(url) {
-        closeModal('historyModal');
-        document.getElementById('videoUrl').value = url;
-        toggleClear();
-        fetchFormats();
-    }
-
-    function clearHistory() {
-        localStorage.removeItem('deb_dl_history');
-        renderHistory();
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-        const p = new URLSearchParams(window.location.search);
-        const m = (p.get('url') || p.get('text') || '').match(/https?:\/\/[^\s]+/);
-        if (m) { document.getElementById('videoUrl').value = m[0]; toggleClear(); fetchFormats(); }
-    });
-
-    function showResults(url, title, thumb, formats) {
-        saveHistory(url, title);
-        const list = document.getElementById('qualityList');
-        document.getElementById('videoTitle').innerText = title || 'Debjit_Media';
-        document.getElementById('videoThumb').src = thumb || 'https://cdn-icons-png.flaticon.com/512/724/724933.png';
-        list.innerHTML = "";
-        const t = encodeURIComponent(title || 'Debjit_Media');
-        formats.forEach(i => {
-            list.innerHTML += `<a class="q-row" href="/download?type=${i.type}&url=${encodeURIComponent(i.url)}&title=${t}"><div class="q-info"><span class="tag ${i.type==='mp3'?'tag-mp3':'tag-mp4'}">${i.type==='mp3'?'🎵':'🎬'} ${i.label}</span><span class="size-text">${i.size}</span></div><span class="dl-pill">⬇️ Download</span></a>`;
-        });
-        document.getElementById('result').style.display = "block";
-    }
-
-    async function fetchFormats() {
-        const raw = document.getElementById('videoUrl').value.trim();
-        const match = raw.match(/https?:\/\/[^\s]+/);
-        const loader = document.getElementById('loader'), result = document.getElementById('result'), err = document.getElementById('errorMsg');
-
-        if (!match) { err.innerText = "⚠️ দয়া করে আগে একটি সঠিক লিঙ্ক পেস্ট করুন স্যার!"; err.style.display = "block"; return; }
-        const url = match[0];
-
-        err.style.display = "none"; result.style.display = "none"; loader.style.display = "block";
-
-        if (url.includes("tiktok.com")) {
-            try {
-                const ttRes = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`);
-                const ttJson = await ttRes.json();
-                if (ttJson.code === 0 && ttJson.data) {
-                    loader.style.display = "none";
-                    const d = ttJson.data;
-                    const fixUrl = (u) => u && u.startsWith('/') ? `https://www.tikwm.com${u}` : u;
-                    let formats = [];
-                    if (d.hdplay) formats.push({type: 'mp4', label: '1080p Full HD (No Watermark)', size: 'Ultra HD', url: fixUrl(d.hdplay)});
-                    if (d.play) formats.push({type: 'mp4', label: '720p HD (No Watermark)', size: 'Standard HD', url: fixUrl(d.play)});
-                    if (d.music) formats.push({type: 'mp3', label: 'MP3 Audio', size: 'Original Sound', url: fixUrl(d.music)});
-                    showResults(url, d.title || 'TikTok HD Video', fixUrl(d.cover), formats);
-                    return;
-                }
-            } catch (e) {}
-        }
+    async function loadTikTokFeed() {
+        const query = document.getElementById('ttSearchInput').value.trim();
+        const loader = document.getElementById('ttLoader');
+        const grid = document.getElementById('ttGrid');
+        loader.style.display = 'block';
+        grid.innerHTML = '';
 
         try {
-            const res = await fetch('/get_formats', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url}) });
-            const data = await res.json(); loader.style.display = "none";
-            if (data.error) { err.innerText = data.error; err.style.display = "block"; }
-            else { showResults(url, data.title, data.thumbnail, data.formats); }
-        } catch (e) { loader.style.display = "none"; err.innerText = "⚠️ সার্ভারের সাথে সংযোগ করা যাচ্ছে না!"; err.style.display = "block"; }
+            const res = await fetch('/tiktok_explore', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ password: unlockedPassword, query: query })
+            });
+            const data = await res.json();
+            loader.style.display = 'none';
+
+            if (data.videos && data.videos.length) {
+                data.videos.forEach(v => {
+                    const card = document.createElement('div');
+                    card.className = 'tt-card';
+                    card.innerHTML = `<img src="${v.cover}" alt=""><div class="tt-card-info"><div class="tt-card-title">${v.title}</div><div class="tt-card-author">@${v.author}</div></div>`;
+                    card.onclick = () => playTikTokVideo(v);
+                    grid.appendChild(card);
+                });
+            } else {
+                grid.innerHTML = '<p style="grid-column:1/-1; color:#94a3b8; font-size:13px;">কোনো ভিডিও পাওয়া যায়নি। অন্য কিছু লিখে সার্চ করুন।</p>';
+            }
+        } catch (e) {
+            loader.style.display = 'none';
+            grid.innerHTML = '<p style="grid-column:1/-1; color:#fb7185; font-size:13px;">লোড হতে সমস্যা হয়েছে, আবার চেষ্টা করুন।</p>';
+        }
     }
-</script>
-</body>
-</html>
+
+    function playTikTokVideo(v) {
+        const box = document.getElementById('ttPlayerBox');
+        const player = document.getElementById('ttVideoPlayer');
+        player.src = `/proxy_stream?url=${encodeURIComponent(v.play)}`;
+        document.getElementById('ttNowTitle').innerText = v.title;
+        document.getElementById('ttDirectDl').href = `/download?type=mp4&url=${encodeURIComponent(v.play)}&title=${encodeURIComponent(v.title)}`;
+        box.style.display = 'block';
+        box.sc
