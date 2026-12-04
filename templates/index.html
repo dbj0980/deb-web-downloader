@@ -212,18 +212,21 @@ function quickSearch(term,el){
   loadTT();
 }
 
+// ডুয়াল-ইঞ্জিন TikTok সার্চ ও ফীড (আগে ব্রাউজার, ব্যর্থ হলে সার্ভার প্রক্সি)
 async function loadTT(){
   const q=document.getElementById('ttQ').value.trim();
   const ldr=document.getElementById('ttLdr'),feed=document.getElementById('ttFeed');
   ldr.style.display='block';feed.innerHTML='';
   let vids=[];
 
+  // ১. প্রথমে সার্ভার প্রক্সি API দিয়ে চেষ্টা (সবচেয়ে নির্ভরযোগ্য, ব্লক হয় না)
   try{
     const sr=await fetch('/api/tt_feed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
     const sj=await sr.json();
     if(sj.ok&&sj.videos&&sj.videos.length)vids=sj.videos;
   }catch(e){}
 
+  // ২. ব্যাকআপ হিসেবে ব্রাউজার থেকে সরাসরি চেষ্টা
   if(!vids.length){
     try{
       const api=q?`https://www.tikwm.com/api/feed/search?keywords=${encodeURIComponent(q)}&count=15`:`https://www.tikwm.com/api/feed/list?region=US&count=15`;
