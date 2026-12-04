@@ -2,14 +2,14 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Deb Web Downloader</title>
 <link rel="manifest" href="/manifest.json">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#020617;color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:15px;position:relative;overflow-x:hidden}
 .wm{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:none;z-index:0}
-.wm span{font-size:38px;font-weight:900;letter-spacing:8px;color:rgba(255,255,255,.04);transform:rotate(-16deg);white-space:nowrap}
+.wm span{font-size:36px;font-weight:900;letter-spacing:8px;color:rgba(255,255,255,.04);transform:rotate(-16deg);white-space:nowrap}
 .card{position:relative;z-index:2;background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.35);border-radius:24px;padding:20px;width:100%;max-width:460px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.8)}
 .top{display:flex;justify-content:space-between;margin-bottom:14px}
 .tbtn{background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
@@ -22,15 +22,29 @@ input{width:100%;padding:14px;border-radius:14px;border:1px solid #334155;backgr
 #res{display:none;margin-top:16px;text-align:left;border-top:1px solid #1e293b;padding-top:14px}
 .mcard{display:flex;gap:10px;align-items:center;background:#020617;padding:8px;border-radius:12px;margin-bottom:12px}
 .mcard img{width:80px;height:55px;object-fit:cover;border-radius:8px}
-.qrow{display:flex;justify-content:space-between;align-items:center;background:#020617;border:1px solid #334155;padding:10px 12px;border-radius:12px;margin-bottom:8px;text-decoration:none;color:#fff;font-size:13px}
-.dl{background:#0284c7;padding:5px 11px;border-radius:8px;font-weight:700;font-size:12px}
-.modal{display:none;position:fixed;inset:0;background:rgba(2,6,23,.9);z-index:50;justify-content:center;align-items:center;padding:15px}
+.qrow{display:flex;justify-content:space-between;align-items:center;background:#020617;border:1px solid #334155;padding:11px 13px;border-radius:12px;margin-bottom:8px;text-decoration:none;color:#fff;font-size:13px}
+.dl{background:#0284c7;padding:6px 12px;border-radius:8px;font-weight:700;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:rgba(2,6,23,.92);z-index:80;justify-content:center;align-items:center;padding:15px}
 .mbox{background:#0f172a;border:1px solid #38bdf8;border-radius:20px;padding:18px;width:100%;max-width:400px;text-align:left}
 .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:8px}
 .ubox{margin-top:14px;background:rgba(236,72,153,.1);border:1px solid rgba(236,72,153,.4);padding:12px;border-radius:14px;text-align:center}
-.ttgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:380px;overflow-y:auto;margin-top:10px}
-.ttcard{background:#020617;border:1px solid #1e293b;border-radius:12px;overflow:hidden;cursor:pointer;text-align:left}
-.ttcard img{width:100%;height:130px;object-fit:cover}
+
+/* আসল TikTok ফুল-স্ক্রিন অ্যাপ ইন্টারফেস */
+#ttApp{display:none;position:fixed;inset:0;background:#000;z-index:40;flex-direction:column}
+.tt-top{position:fixed;top:0;left:0;right:0;z-index:45;padding:12px;background:linear-gradient(to bottom,rgba(0,0,0,.85),transparent);display:flex;gap:8px;align-items:center}
+.tt-top input{margin:0;padding:10px 14px;border-radius:20px;background:rgba(30,41,59,.85);border:1px solid rgba(255,255,255,.2);font-size:13px}
+.tt-sbtn{background:#ec4899;border:none;color:#fff;padding:10px 14px;border-radius:20px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.tt-lock{background:rgba(15,23,42,.85);border:1px solid #475569;color:#fff;padding:10px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
+.tt-feed{flex:1;overflow-y:scroll;scroll-snap-type:y mandatory;height:100vh}
+.tt-feed::-webkit-scrollbar{display:none}
+.tt-slide{position:relative;width:100%;height:100vh;scroll-snap-align:start;background:#000;display:flex;justify-content:center;align-items:center}
+.tt-slide video{width:100%;height:100%;object-fit:contain;background:#000}
+.tt-overlay{position:absolute;bottom:24px;left:14px;right:75px;text-align:left;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.tt-author{font-size:15px;font-weight:800;color:#38bdf8;margin-bottom:5px}
+.tt-desc{font-size:13px;color:#f1f5f9;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tt-actions{position:absolute;right:12px;bottom:35px;display:flex;flex-direction:column;gap:16px;align-items:center;z-index:42}
+.tt-act-btn{width:48px;height:48px;border-radius:50%;background:rgba(15,23,42,.8);border:1.5px solid #38bdf8;color:#fff;font-size:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.7)}
+.tt-act-lbl{font-size:10px;font-weight:700;color:#fff;margin-top:3px;text-shadow:0 1px 4px #000}
 </style>
 </head>
 <body>
@@ -55,24 +69,24 @@ input{width:100%;padding:14px;border-radius:14px;border:1px solid #334155;backgr
   <div style="margin-top:18px;font-size:12px;color:#94a3b8">Owned by <b style="color:#38bdf8">DEBJIT BISWAS</b></div>
 </div>
 
-<div id="ttApp" class="card" style="display:none">
-  <div class="top">
-    <span class="pill" style="margin:0">🎵 TIKTOK PRIME (NO VPN)</span>
-    <button type="button" class="tbtn" onclick="location.reload()">🔒 Lock</button>
+<!-- আসল TikTok ফুল-স্ক্রিন প্লেয়ার ও ফীড -->
+<div id="ttApp">
+  <div class="tt-top">
+    <input type="text" id="ttQ" placeholder="TikTok-এ যা খুশি সার্চ করুন..." onkeypress="if(event.key==='Enter')loadTT()">
+    <button type="button" class="tt-sbtn" onclick="loadTT()">🔍 Search</button>
+    <button type="button" class="tt-lock" onclick="location.reload()">🔒 Exit</button>
   </div>
-  <div style="display:flex;gap:6px;margin-bottom:10px">
-    <input type="text" id="ttQ" placeholder="TikTok সার্চ করুন..." style="margin:0">
-    <button type="button" class="btn" style="width:auto;padding:0 16px" onclick="loadTT()">🔍</button>
+  <div id="ttLdr" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:46;background:rgba(15,23,42,.9);padding:14px 20px;border-radius:16px;border:1px solid #38bdf8;color:#38bdf8;font-weight:700;display:none">⏳ TikTok ভিডিও লোড হচ্ছে...</div>
+  <div id="ttFeed" class="tt-feed"></div>
+</div>
+
+<!-- TikTok ভিডিওর কোয়ালিটি সিলেক্ট ডাউনলোড মডাল -->
+<div id="ttDlMod" class="modal" onclick="if(event.target===this)closeM('ttDlMod')">
+  <div class="mbox">
+    <div class="mhead"><b style="color:#38bdf8">⬇️ কোয়ালিটি সিলেক্ট করুন</b><button type="button" class="tbtn" onclick="closeM('ttDlMod')">✕</button></div>
+    <div id="ttDlTitle" style="font-size:13px;color:#cbd5e1;margin-bottom:12px"></div>
+    <div id="ttDlOptions"></div>
   </div>
-  <div id="ttBox" style="display:none;background:#000;border-radius:14px;overflow:hidden;margin-bottom:10px">
-    <video id="ttVid" controls autoplay playsinline style="width:100%;max-height:380px"></video>
-    <div style="padding:8px;background:#0f172a;display:flex;justify-content:space-between;align-items:center">
-      <span id="ttNow" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%"></span>
-      <a id="ttDl" class="dl" style="text-decoration:none;color:#fff" href="#">⬇️ Save HD</a>
-    </div>
-  </div>
-  <div id="ttLdr" style="display:none;color:#38bdf8;margin:10px 0">⏳ TikTok লোড হচ্ছে...</div>
-  <div id="ttGrid" class="ttgrid"></div>
 </div>
 
 <div id="hMod" class="modal" onclick="if(event.target===this)closeM('hMod')">
@@ -92,9 +106,9 @@ input{width:100%;padding:14px;border-radius:14px;border:1px solid #334155;backgr
     <a href="mailto:db8114045@gmail.com" class="dl" style="text-decoration:none;color:#fff;display:inline-block">✉️ Mail Me</a>
     <div class="ubox">
       <b style="color:#f472b6;font-size:14px">🔐 Access TikTok Prime</b>
-      <p style="font-size:11px;color:#94a3b8;margin:4px 0 8px">পাসওয়ার্ড দিয়ে সরাসরি TikTok চালান:</p>
+      <p style="font-size:11px;color:#94a3b8;margin:4px 0 8px">পাসওয়ার্ড দিয়ে সরাসরি আসল TikTok চালান:</p>
       <div style="display:flex;gap:6px">
-        <input type="password" id="pIn" placeholder="Password..." style="margin:0;padding:10px">
+        <input type="password" id="pIn" placeholder="Password..." style="margin:0;padding:10px" onkeypress="if(event.key==='Enter')unlock()">
         <button type="button" class="btn" style="width:auto;padding:0 14px;background:#ec4899" onclick="unlock()">Submit</button>
       </div>
       <div id="pErr" style="color:#fb7185;font-size:12px;margin-top:5px;display:none">❌ ভুল পাসওয়ার্ড!</div>
@@ -103,28 +117,68 @@ input{width:100%;padding:14px;border-radius:14px;border:1px solid #334155;backgr
 </div>
 
 <script>
-let ttPass="";
+const fx=u=>u&&u.startsWith('/')?'https://www.tikwm.com'+u:u;
 function openM(id){if(id==='hMod')renderH();document.getElementById(id).style.display='flex'}
 function closeM(id){document.getElementById(id).style.display='none'}
+
 function unlock(){
-  const p=document.getElementById('pIn').value.trim();
-  if(p==='DEBJIT@'){ttPass=p;document.getElementById('pErr').style.display='none';document.getElementById('pIn').value='';closeM('sMod');document.getElementById('mainApp').style.display='none';document.getElementById('ttApp').style.display='block';loadTT()}
-  else{document.getElementById('pErr').style.display='block'}
+  if(document.getElementById('pIn').value.trim()==='DEBJIT@'){
+    document.getElementById('pErr').style.display='none';
+    document.getElementById('pIn').value='';
+    closeM('sMod');
+    document.getElementById('mainApp').style.display='none';
+    document.getElementById('ttApp').style.display='flex';
+    loadTT();
+  }else{document.getElementById('pErr').style.display='block'}
 }
+
+// সরাসরি ব্রাউজার থেকে TikTok Trending ও Search আনা (কোনো সার্ভার ব্লক হবে না!)
 async function loadTT(){
-  const q=document.getElementById('ttQ').value.trim(),ldr=document.getElementById('ttLdr'),grid=document.getElementById('ttGrid');
-  ldr.style.display='block';grid.innerHTML='';
+  const q=document.getElementById('ttQ').value.trim();
+  const ldr=document.getElementById('ttLdr'),feed=document.getElementById('ttFeed');
+  ldr.style.display='block';feed.innerHTML='';
   try{
-    const r=await fetch('/tiktok_explore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:ttPass,query:q})});
-    const d=await r.json();ldr.style.display='none';
-    (d.videos||[]).forEach(v=>{
-      const c=document.createElement('div');c.className='ttcard';
-      c.innerHTML=`<img src="${v.cover}"><div style="padding:6px;font-size:11px"><b>${v.title.slice(0,40)}</b><br><span style="color:#38bdf8">@${v.author}</span></div>`;
-      c.onclick=()=>{document.getElementById('ttVid').src='/proxy_stream?url='+encodeURIComponent(v.play);document.getElementById('ttNow').innerText=v.title;document.getElementById('ttDl').href='/download?type=mp4&url='+encodeURIComponent(v.play)+'&title='+encodeURIComponent(v.title);document.getElementById('ttBox').style.display='block'};
-      grid.appendChild(c);
+    const api=q?`https://www.tikwm.com/api/feed/search?keywords=${encodeURIComponent(q)}&count=15`:`https://www.tikwm.com/api/feed/list?region=US&count=15`;
+    const r=await fetch(api);const j=await r.json();ldr.style.display='none';
+    const vids=q?(j.data&&j.data.videos):j.data;
+    if(!vids||!vids.length){feed.innerHTML='<p style="margin-top:45vh;color:#94a3b8">কোনো ভিডিও পাওয়া যায়নি। অন্য কিছু লিখে সার্চ করুন।</p>';return}
+
+    vids.forEach((v,idx)=>{
+      const hd=fx(v.hdplay||v.play),sd=fx(v.play),mp3=fx(v.music);
+      const title=v.title||'TikTok Video',author=(v.author&&v.author.nickname)||'Creator';
+      const slide=document.createElement('div');slide.className='tt-slide';
+      slide.innerHTML=`
+        <video src="/proxy_stream?url=${encodeURIComponent(sd)}" poster="${fx(v.cover)}" loop playsinline ${idx===0?'autoplay':''} onclick="this.paused?this.play():this.pause()"></video>
+        <div class="tt-overlay"><div class="tt-author">@${author}</div><div class="tt-desc">${title}</div></div>
+        <div class="tt-actions">
+          <div><button type="button" class="tt-act-btn" id="dlBtn_${idx}">⬇️</button><div class="tt-act-lbl">Download</div></div>
+        </div>`;
+      feed.appendChild(slide);
+      document.getElementById(`dlBtn_${idx}`).onclick=()=>openTTDownload(title,hd,sd,mp3);
     });
-  }catch(e){ldr.style.display='none'}
+
+    // স্ক্রল করলে অটোমেটিক পরের ভিডিও প্লে এবং আগের ভিডিও পজ হবে
+    const obs=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        const vid=e.target.querySelector('video');
+        if(vid){e.isIntersecting?vid.play().catch(()=>{}):vid.pause()}
+      });
+    },{threshold:0.65});
+    document.querySelectorAll('.tt-slide').forEach(s=>obs.observe(s));
+  }catch(e){ldr.style.display='none';feed.innerHTML='<p style="margin-top:45vh;color:#fb7185">লোড হতে সমস্যা হয়েছে, আবার সার্চ করুন।</p>'}
 }
+
+function openTTDownload(title,hd,sd,mp3){
+  document.getElementById('ttDlTitle').innerText=title;
+  const t=encodeURIComponent(title);
+  let html='';
+  if(hd)html+=`<a class="qrow" href="/download?type=mp4&url=${encodeURIComponent(hd)}&title=${t}"><span>🎬 <b>1080p Full HD (No Watermark)</b></span><span class="dl">⬇️ Save</span></a>`;
+  if(sd)html+=`<a class="qrow" href="/download?type=mp4&url=${encodeURIComponent(sd)}&title=${t}"><span>🎬 <b>720p HD (No Watermark)</b></span><span class="dl">⬇️ Save</span></a>`;
+  if(mp3)html+=`<a class="qrow" href="/download?type=mp3&url=${encodeURIComponent(mp3)}&title=${t}"><span>🎵 <b>MP3 Original Audio</b></span><span class="dl">⬇️ Save</span></a>`;
+  document.getElementById('ttDlOptions').innerHTML=html;
+  openM('ttDlMod');
+}
+
 function saveH(u,t){let h=JSON.parse(localStorage.getItem('deb_h')||'[]').filter(x=>x.u!==u);h.unshift({u,t:t||'Video'});localStorage.setItem('deb_h',JSON.stringify(h.slice(0,20)))}
 function renderH(){const h=JSON.parse(localStorage.getItem('deb_h')||'[]');document.getElementById('hList').innerHTML=h.length?h.map(x=>`<div style="background:#020617;padding:8px;border-radius:10px;margin-bottom:6px;cursor:pointer" onclick="closeM('hMod');document.getElementById('urlIn').value='${x.u}';getVid()"><div style="font-size:12px;font-weight:700">${x.t}</div><div style="font-size:11px;color:#38bdf8;overflow:hidden;text-overflow:ellipsis">${x.u}</div></div>`).join(''):'<p style="color:#64748b;font-size:13px">কোনো হিস্টরি নেই</p>'}
 function showRes(u,t,th,fm){
@@ -140,7 +194,7 @@ async function getVid(){
   if(u.includes('tiktok.com')){
     try{
       const r=await fetch('https://www.tikwm.com/api/?url='+encodeURIComponent(u)+'&hd=1');const j=await r.json();
-      if(j.code===0&&j.data){ldr.style.display='none';const d=j.data,fx=x=>x&&x.startsWith('/')?'https://www.tikwm.com'+x:x,fm=[];
+      if(j.code===0&&j.data){ldr.style.display='none';const d=j.data,fm=[];
       if(d.hdplay)fm.push({type:'mp4',label:'1080p Full HD',url:fx(d.hdplay)});if(d.play)fm.push({type:'mp4',label:'720p HD',url:fx(d.play)});if(d.music)fm.push({type:'mp3',label:'MP3 Audio',url:fx(d.music)});
       showRes(u,d.title,fx(d.cover),fm);return}
     }catch(e){}
@@ -153,4 +207,5 @@ async function getVid(){
 window.onload=()=>{const p=new URLSearchParams(location.search),m=(p.get('url')||p.get('text')||'').match(/https?:\/\/[^\s]+/);if(m){document.getElementById('urlIn').value=m[0];getVid()}}
 </script>
 </body>
-</html>
+  </html>
+  
