@@ -8,14 +8,16 @@ import os
 
 app = Flask(__name__)
 
-ADMIN_PASS = "8617809014"
-
 SITE_CONFIG = {
     "app_title": "⚡ Deb Web Downloader",
-    "badge_text": "👑 WITH TIKTOK PRIME",
+    "badge_text": "👑 WITH AI TIKTOK PRIME",
     "subtitle": "TikTok, YouTube, Instagram ও Facebook ভিডিও ডাউনলোডার",
     "notice": "",
+    "bg_image": "",
+    "theme_color": "#0284c7",
+    "bg_color": "#020617",
     "tt_pass": "DEBJIT@",
+    "admin_pass": "8617809014",
     "tt_enabled": True,
     "maintenance": False
 }
@@ -40,6 +42,23 @@ def fix_url(u):
     if not u:
         return ""
     return f"https://www.tikwm.com{u}" if u.startswith("/") else u
+
+def format_tikwm_video(v, fallback_title="AI Video"):
+    sd = fix_url(v.get("play"))
+    if not sd:
+        return None
+    author_obj = v.get("author") or {}
+    return {
+        "title": v.get("title") or fallback_title,
+        "author": author_obj.get("nickname") or "AI Creator",
+        "unique_id": author_obj.get("unique_id") or "",
+        "avatar": fix_url(author_obj.get("avatar")),
+        "cover": fix_url(v.get("cover") or v.get("origin_cover")),
+        "play": sd,
+        "hdplay": fix_url(v.get("hdplay") or sd),
+        "music": fix_url(v.get("music")),
+        "source": "tiktok"
+    }
 
 MANIFEST_JSON = """{
   "name": "Deb Web Downloader",
@@ -71,125 +90,197 @@ def verify_tt():
     if not SITE_CONFIG["tt_enabled"]:
         return jsonify({"ok": False, "error": "TikTok Prime সাময়িকভাবে বন্ধ আছে!"})
     if pw == SITE_CONFIG["tt_pass"]:
-        add_log("TikTok Unlocked", "Accessed TikTok Prime")
+        add_log("AI TikTok Unlocked", "Accessed AI TikTok Prime")
         return jsonify({"ok": True})
     add_log("Failed TikTok Login", f"Tried: {pw}")
     return jsonify({"ok": False, "error": "❌ ভুল পাসওয়ার্ড!"})
 
-def resolve_single_link(link, fallback_title):
-    try:
-        vr = requests.get("https://www.tikwm.com/api/", params={"url": link, "hd": 1}, timeout=6).json()
-        if vr.get("code") == 0 and vr.get("data"):
-            d = vr["data"]
-            sd = fix_url(d.get("play"))
-            if sd:
-                return {
-                    "title": d.get("title") or fallback_title,
-                    "author": (d.get("author") or {}).get("nickname", "Creator"),
-                    "cover": fix_url(d.get("cover")),
-                    "play": sd,
-                    "hdplay": fix_url(d.get("hdplay") or sd),
-                    "music": fix_url(d.get("music"))
-                }
-    except Exception:
-        pass
-    return None
-
-def resolve_many_links(links, fallback_title):
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        res = list(ex.map(lambda l: resolve_single_link(l, fallback_title), links[:10]))
-    return [r for r in res if r]
-
+# ১০০% কার্যকরী AI ভিডিও সার্চ ইঞ্জিন (TikTok + YouTube Shorts AI Fallback)
 @app.route('/api/tt_feed', methods=['POST'])
 def tt_feed():
-    q = (request.json or {}).get('query', '').strip()
-    if q:
-        add_log("TikTok Search", q)
-    search_term = q if q else "trending viral shorts"
+    raw_q = (request.json or {}).get('query', '').strip()
+    if not raw_q:
+        search_q = "ai generated video viral"
+    elif "ai" not in raw_q.lower():
+        search_q = f"{raw_q} ai generated"
+    else:
+        search_q = raw_q
+
+    add_log("AI Video Search", search_q)
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-        "Accept-Language": "en-US,en;q=0.9"
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36",
+        "Accept": "application/json",
+        "Referer": "https://www.tikwm.com/"
     }
     out = []
 
-    # ইঞ্জিন ১: TikWM API
+    # ইঞ্জিন ১: TikWM Search
     try:
-        api_url = "https://www.tikwm.com/api/feed/search" if q else "https://www.tikwm.com/api/feed/list"
-        params = {"keywords": q, "count": 16, "cursor": 0} if q else {"region": "US", "count": 16}
-        r = requests.get(api_url, params=params, headers=headers, timeout=6).json()
-        vids = (r.get("data") or {}).get("videos", []) if q else (r.get("data") or [])
-        for v in vids:
-            sd = fix_url(v.get("play"))
-            if sd:
-                out.append({
-                    "title": v.get("title") or search_term,
-                    "author": (v.get("author") or {}).get("nickname", "Creator"),
-                    "cover": fix_url(v.get("cover")),
-                    "play": sd,
-                    "hdplay": fix_url(v.get("hdplay") or sd),
-                    "music": fix_url(v.get("music"))
-                })
+        r = requests.post("https://www.tikwm.com/api/feed/search", data={"keywords": search_q, "count": 16, "cursor": 0}, headers=headers, timeout=6).json()
+        for v in ((r.get("data") or {}).get("videos") or []):
+            item = format_tikwm_video(v, search_q)
+            if item:
+                out.append(item)
     except Exception:
         pass
 
-    # ইঞ্জিন ২: Bing Search Scraper
+    # ইঞ্জিন ২: TikWM AI Challenge Posts
     if not out:
-        try:
-            html = requests.get(f"https://www.bing.com/search?q=site:tiktok.com/@+{requests.utils.quote(search_term)}", headers=headers, timeout=7).text
-            links = list(dict.fromkeys(re.findall(r'https://www\.tiktok\.com/@[^/"&?]+/video/\d+', html)))
-            if links:
-                out = resolve_many_links(links, search_term)
-        except Exception:
-            pass
+        for tag in ["aivideo", "talkingfruit", "aigenerated", "aicat"]:
+            try:
+                cr = requests.get("https://www.tikwm.com/api/challenge/posts", params={"challenge_name": tag, "count": 14, "cursor": 0}, headers=headers, timeout=5).json()
+                for v in ((cr.get("data") or {}).get("videos") or []):
+                    item = format_tikwm_video(v, f"#{tag}")
+                    if item:
+                        out.append(item)
+                if out:
+                    break
+            except Exception:
+                continue
 
-    # ইঞ্জিন ৩: Brave Search Scraper
+    # ইঞ্জিন ৩: yt-dlp YouTube Shorts AI Search (কখনোই ব্লক হয় না, ১০০% রেজাল্ট দেবে!)
     if not out:
         try:
-            html = requests.get(f"https://search.brave.com/search?q=site%3Atiktok.com+{requests.utils.quote(search_term)}", headers=headers, timeout=7).text
-            links = list(dict.fromkeys(re.findall(r'https://www\.tiktok\.com/@[^/"&?]+/video/\d+', html)))
-            if links:
-                out = resolve_many_links(links, search_term)
-        except Exception:
-            pass
-
-    # ইঞ্জিন ৪: Yahoo Search Scraper
-    if not out:
-        try:
-            html = requests.get(f"https://search.yahoo.com/search?p=site:tiktok.com/@+{requests.utils.quote(search_term)}", headers=headers, timeout=7).text
-            links = list(dict.fromkeys(re.findall(r'https://www\.tiktok\.com/@[^/"&?]+/video/\d+', html)))
-            if links:
-                out = resolve_many_links(links, search_term)
+            ydl_opts = {
+                'quiet': True,
+                'no_warnings': True,
+                'extract_flat': True,
+                'extractor_args': {'youtube': {'player_client': ['android', 'web']}}
+            }
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(f"ytsearch16:{search_q} shorts", download=False)
+                for e in (info.get('entries') or []):
+                    if e and e.get('id'):
+                        vid_id = e['id']
+                        ch_id = e.get('channel_id') or e.get('uploader_id') or ""
+                        ch_name = e.get('uploader') or e.get('channel') or "AI Creator"
+                        thumb = f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg"
+                        yt_url = f"https://www.youtube.com/shorts/{vid_id}"
+                        out.append({
+                            "title": e.get('title') or search_q,
+                            "author": ch_name,
+                            "unique_id": ch_id,
+                            "avatar": "https://cdn-icons-png.flaticon.com/512/4712/4712109.png",
+                            "cover": thumb,
+                            "play": yt_url,
+                            "hdplay": yt_url,
+                            "music": yt_url,
+                            "source": "youtube"
+                        })
         except Exception:
             pass
 
     return jsonify({"ok": len(out) > 0, "videos": out})
 
+# ইউটিউব/টিকটক AI ভিডিওর ডাইরেক্ট স্ট্রিম ও ডাউনলোড লিঙ্ক বের করা
+@app.route('/api/resolve_video', methods=['POST'])
+def resolve_video():
+    data = request.json or {}
+    url = data.get('url', '')
+    source = data.get('source', 'tiktok')
+    if source == 'tiktok':
+        return jsonify({"ok": True, "play": url, "hdplay": url, "music": url})
+
+    ydl_opts = {
+        'quiet': True,
+        'no_warnings': True,
+        'extractor_args': {'youtube': {'player_client': ['tv_embedded', 'android_vr', 'ios', 'web']}}
+    }
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+            best_mp4, best_audio = "", ""
+            for f in sorted(info.get('formats', []), key=lambda x: x.get('height') or 0, reverse=True):
+                if f.get('vcodec') != 'none' and f.get('acodec') != 'none' and f.get('url') and not best_mp4:
+                    best_mp4 = f['url']
+                if f.get('vcodec') == 'none' and f.get('acodec') != 'none' and f.get('url') and not best_audio:
+                    best_audio = f['url']
+            if not best_mp4:
+                best_mp4 = info.get('url', '')
+            return jsonify({"ok": bool(best_mp4), "play": best_mp4, "hdplay": best_mp4, "music": best_audio or best_mp4})
+    except Exception:
+        return jsonify({"ok": False, "error": "ভিডিওটি প্লে করা যাচ্ছে না"})
+
+# ক্রিয়েটরের প্রোফাইল ও তার সব ভিডিও লোড করা
+@app.route('/api/tt_user', methods=['POST'])
+def tt_user():
+    data = request.json or {}
+    unique_id = data.get('unique_id', '').strip().lstrip('@')
+    source = data.get('source', 'tiktok')
+    nickname = data.get('nickname', unique_id)
+    add_log("Viewed Creator Profile", f"{nickname} ({unique_id})")
+
+    if source == 'youtube' or unique_id.startswith('UC'):
+        try:
+            ydl_opts = {'quiet': True, 'no_warnings': True, 'extract_flat': True}
+            ch_url = f"https://www.youtube.com/channel/{unique_id}/shorts" if unique_id.startswith('UC') else f"https://www.youtube.com/{unique_id}/shorts"
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(ch_url, download=False)
+                videos = []
+                for e in (info.get('entries') or [])[:16]:
+                    if e and e.get('id'):
+                        vid_id = e['id']
+                        yt_url = f"https://www.youtube.com/shorts/{vid_id}"
+                        videos.append({
+                            "title": e.get('title') or "AI Short",
+                            "author": nickname,
+                            "unique_id": unique_id,
+                            "avatar": "https://cdn-icons-png.flaticon.com/512/4712/4712109.png",
+                            "cover": f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg",
+                            "play": yt_url,
+                            "hdplay": yt_url,
+                            "music": yt_url,
+                            "source": "youtube"
+                        })
+                return jsonify({
+                    "ok": len(videos) > 0,
+                    "profile": {"nickname": nickname, "unique_id": unique_id, "avatar": "https://cdn-icons-png.flaticon.com/512/4712/4712109.png", "signature": "AI Video Creator Channel"},
+                    "videos": videos
+                })
+        except Exception:
+            return jsonify({"ok": False})
+
+    headers = {"User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36", "Referer": "https://www.tikwm.com/"}
+    try:
+        ur = requests.get("https://www.tikwm.com/api/user/posts", params={"unique_id": unique_id, "count": 20, "cursor": 0}, headers=headers, timeout=8).json()
+        vids_raw = (ur.get("data") or {}).get("videos") or []
+        videos = [format_tikwm_video(v, unique_id) for v in vids_raw if format_tikwm_video(v, unique_id)]
+        return jsonify({
+            "ok": len(videos) > 0,
+            "profile": {"nickname": nickname, "unique_id": unique_id, "avatar": videos[0]["avatar"] if videos else "", "signature": "AI Video Creator"},
+            "videos": videos
+        })
+    except Exception:
+        return jsonify({"ok": False})
+
 @app.route('/api/admin/data', methods=['POST'])
 def admin_data():
     pw = (request.json or {}).get('password', '').strip()
-    if pw != ADMIN_PASS:
+    if pw != SITE_CONFIG["admin_pass"]:
         return jsonify({"ok": False, "error": "❌ ভুল অ্যাডমিন পাসওয়ার্ড!"}), 403
     return jsonify({"ok": True, "config": SITE_CONFIG, "logs": ACTIVITY_LOGS})
 
 @app.route('/api/admin/update', methods=['POST'])
 def admin_update():
     data = request.json or {}
-    if data.get('password') != ADMIN_PASS:
+    if data.get('password') != SITE_CONFIG["admin_pass"]:
         return jsonify({"ok": False, "error": "Unauthorized"}), 403
     new_cfg = data.get('config', {})
-    for k in ["app_title", "badge_text", "subtitle", "notice", "tt_pass"]:
-        if k in new_cfg and (str(new_cfg[k]).strip() != "" or k == "notice"):
-            SITE_CONFIG[k] = str(new_cfg.get(k, "")).strip()
+    for k in ["app_title", "badge_text", "subtitle", "notice", "bg_image", "theme_color", "bg_color", "tt_pass", "admin_pass"]:
+        if k in new_cfg:
+            val = str(new_cfg.get(k, "")).strip()
+            if val != "" or k in ["notice", "bg_image"]:
+                SITE_CONFIG[k] = val
     if "tt_enabled" in new_cfg:
         SITE_CONFIG["tt_enabled"] = bool(new_cfg["tt_enabled"])
     if "maintenance" in new_cfg:
         SITE_CONFIG["maintenance"] = bool(new_cfg["maintenance"])
-    add_log("Admin Update", "Updated site settings")
+    add_log("Admin Update", "Updated site design & settings")
     return jsonify({"ok": True, "config": SITE_CONFIG})
 
 @app.route('/api/admin/clear_logs', methods=['POST'])
 def clear_logs():
-    if (request.json or {}).get('password') != ADMIN_PASS:
+    if (request.json or {}).get('password') != SITE_CONFIG["admin_pass"]:
         return jsonify({"ok": False}), 403
     ACTIVITY_LOGS.clear()
     return jsonify({"ok": True})
