@@ -146,7 +146,11 @@ def tikwm_call(method, path, deadline, **kw):
         try:
             kw["timeout"] = min(8, left)
             resp = requests.request(method, "https://www.tikwm.com" + path, **kw)
-            r = resp.json()
+            try:
+                r = resp.json()
+            except ValueError:
+                body = (resp.text or "").strip().replace("\n", " ")[:80]
+                return None, f"http={resp.status_code} non-JSON len={len(resp.content)} body='{body}'"
             last = f"http={resp.status_code} code={r.get('code')} msg={str(r.get('msg'))[:50]}"
             if r.get("code") == 0:
                 return r.get("data"), last
