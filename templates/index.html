@@ -35,32 +35,33 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
 .chk{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:#e2e8f0}
 .chk input{width:auto;margin:0}
 
-/* 2x2 Grid TikTok Prime UI */
-#ttApp{display:none;flex-direction:column}
-.tt-sbar{display:flex;gap:7px;align-items:center;margin-bottom:8px}
-.tt-sbar input{margin:0;padding:10px 14px;border-radius:16px;background:#020617;border:1px solid #334155;font-size:13px}
-.tt-sbtn{background:linear-gradient(135deg,#ec4899,#8b5cf6);border:none;color:#fff;padding:10px 15px;border-radius:16px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
-.tt-chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+/* YouTube Shorts Style 2x2 Full-Screen Grid (এক স্ক্রিনে ৪টি কার্ড, নিচে স্ক্রল করলে আরও আসবে) */
+#ttApp{display:none;position:fixed;inset:0;background:#09090b;z-index:40;flex-direction:column}
+.tt-header{padding:10px 12px 8px;background:#09090b;border-bottom:1px solid #1e293b}
+.tt-hbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tt-sbar{display:flex;gap:6px;align-items:center}
+.tt-sbar input{margin:0;padding:9px 14px;border-radius:20px;background:#18181b;border:1px solid #27272a;font-size:13px}
+.tt-sbtn{background:#ec4899;border:none;color:#fff;padding:9px 14px;border-radius:20px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.tt-chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
 .tt-chips::-webkit-scrollbar{display:none}
-.chip{background:#020617;border:1px solid #334155;color:#cbd5e1;padding:5px 11px;border-radius:16px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
-.chip.active{background:#ec4899;border-color:#ec4899;color:#fff}
+.chip{background:#18181b;border:1px solid #27272a;color:#e4e4e7;padding:5px 11px;border-radius:16px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+.chip.active{background:#fff;color:#09090b;border-color:#fff}
 
-.tt-player-box{display:none;background:#020617;border:1px solid #38bdf8;border-radius:16px;overflow:hidden;margin-bottom:14px;text-align:left}
-.tt-player-box video{width:100%;max-height:340px;background:#000;display:block}
-.tt-pinfo{padding:10px 12px}
-.tt-ptitle{font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:8px;line-height:1.35}
-.tt-pbtns{display:flex;gap:8px;flex-wrap:wrap}
-.tt-pbtns a,.tt-pbtns button{flex:1;text-align:center;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;border:none;cursor:pointer;color:#fff}
+/* 2x2 Shorts Grid Container (এক স্ক্রিনে ৪টা দেখাবে) */
+.tt-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;align-content:start}
+.tt-card{position:relative;height:calc((100vh - 132px) / 2);min-height:220px;background:#18181b;border-radius:10px;overflow:hidden;cursor:pointer}
+.tt-card img{width:100%;height:100%;object-fit:cover;display:block}
+.tt-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.25) 45%,transparent 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:10px;text-align:left}
+.tt-ctitle{font-size:12.5px;font-weight:700;color:#fff;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 4px #000}
+.tt-cauthor{font-size:10.5px;color:#38bdf8;font-weight:700;margin-top:3px}
 
-.tt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-height:62vh;overflow-y:auto;padding-right:2px}
-.tt-card{background:#020617;border:1px solid #1e293b;border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;transition:.2s;display:flex;flex-direction:column}
-.tt-card:hover{border-color:#38bdf8;transform:translateY(-2px)}
-.tt-thumb-wrap{position:relative;width:100%;height:165px;background:#0f172a}
-.tt-thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block}
-.play-badge{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(0,0,0,.28);font-size:28px}
-.tt-cinfo{padding:8px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
-.tt-ctitle{font-size:12px;font-weight:600;color:#f1f5f9;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tt-cauthor{font-size:11px;color:#38bdf8;margin-top:4px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ক্লিক করলে ভিডিও প্লেয়ার ও ডাউনলোড পপ-আপ */
+.tt-player-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:60;flex-direction:column;justify-content:center;align-items:center;padding:12px}
+.tt-pbox{width:100%;max-width:420px;background:#111827;border:1px solid #38bdf8;border-radius:18px;overflow:hidden}
+.tt-pbox video{width:100%;max-height:62vh;background:#000;display:block}
+.tt-pinfo{padding:12px;text-align:left}
+.tt-pbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tt-pbtns a,.tt-pbtns button{flex:1;text-align:center;padding:9px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;border:none;cursor:pointer;color:#fff}
 </style>
 </head>
 <body>
@@ -86,36 +87,39 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;b
   <div style="margin-top:18px;font-size:12px;color:#94a3b8">Owned by <b style="color:#38bdf8">DEBJIT BISWAS</b></div>
 </div>
 
-<!-- 2x2 Grid TikTok Prime App -->
-<div id="ttApp" class="card">
-  <div class="top">
-    <span class="pill" style="margin:0">👑 TIKTOK PRIME (2x2 GRID)</span>
-    <button type="button" class="tbtn" onclick="lockNow()">🔒 Lock & Exit</button>
-  </div>
-
-  <div class="tt-sbar">
-    <input type="text" id="ttQ" placeholder="TikTok-এ যা খুশি সার্চ করুন..." onkeypress="if(event.key==='Enter')loadTT()">
-    <button type="button" class="tt-sbtn" onclick="loadTT()">🔍 Search</button>
-  </div>
-
-  <div class="tt-chips">
-    <span class="chip active" onclick="quickSearch('',this)">🔥 Trending</span>
-    <span class="chip" onclick="quickSearch('viral comedy',this)">😂 Comedy</span>
-    <span class="chip" onclick="quickSearch('hindi song status',this)">🎵 Music</span>
-    <span class="chip" onclick="quickSearch('free fire gaming',this)">🎮 Gaming</span>
-    <span class="chip" onclick="quickSearch('anime edit',this)">⚡ Anime</span>
-  </div>
-
-  <div id="ttPlayerBox" class="tt-player-box">
-    <video id="ttVidPlayer" controls playsinline></video>
-    <div class="tt-pinfo">
-      <div id="ttNowTitle" class="tt-ptitle"></div>
-      <div id="ttNowBtns" class="tt-pbtns"></div>
+<!-- YouTube Shorts Style 2x2 Grid App (এক স্ক্রিনে ৪টি ভিডিও কার্ড) -->
+<div id="ttApp">
+  <div class="tt-header">
+    <div class="tt-hbar">
+      <b style="font-size:18px;color:#fff;letter-spacing:.5px">👑 TikTok Shorts</b>
+      <button type="button" class="tbtn" onclick="lockNow()">🔒 Lock & Exit</button>
+    </div>
+    <div class="tt-sbar">
+      <input type="text" id="ttQ" placeholder="যেকোনো ভিডিও লিখে সার্চ করুন..." onkeypress="if(event.key==='Enter')loadTT()">
+      <button type="button" class="tt-sbtn" onclick="loadTT()">🔍 Search</button>
+    </div>
+    <div class="tt-chips">
+      <span class="chip active" onclick="quickSearch('',this)">🔥 Trending</span>
+      <span class="chip" onclick="quickSearch('viral comedy',this)">😂 Comedy</span>
+      <span class="chip" onclick="quickSearch('hindi song',this)">🎵 Music</span>
+      <span class="chip" onclick="quickSearch('free fire',this)">🎮 Gaming</span>
+      <span class="chip" onclick="quickSearch('anime edit',this)">⚡ Anime</span>
     </div>
   </div>
 
-  <div id="ttLdr" style="display:none;color:#38bdf8;margin:16px 0;font-weight:700">⏳ ভিডিও লোড হচ্ছে...</div>
+  <div id="ttLdr" style="display:none;color:#38bdf8;margin:40px auto;font-weight:700">⏳ ভিডিও লোড হচ্ছে...</div>
   <div id="ttGrid" class="tt-grid"></div>
+</div>
+
+<!-- ক্লিক করলে ভিডিও প্লেয়ার ও ডাউনলোড পপ-আপ -->
+<div id="ttPlayerModal" class="tt-player-modal" onclick="if(event.target===this)closeTTPlayer()">
+  <div class="tt-pbox">
+    <video id="ttVidPlayer" controls playsinline></video>
+    <div class="tt-pinfo">
+      <div id="ttNowTitle" style="font-size:13px;font-weight:700;color:#fff;line-height:1.35"></div>
+      <div id="ttNowBtns" class="tt-pbtns"></div>
+    </div>
+  </div>
 </div>
 
 <div id="hMod" class="modal" onclick="if(event.target===this)closeM('hMod')">
@@ -244,18 +248,15 @@ async function loadTT(){
 
   ldr.style.display='none';
   if(!vids.length){
-    grid.innerHTML=`<div style="grid-column:1/-1;padding:24px"><p style="color:#fb7185;margin-bottom:10px">⚠️ ভিডিও লোড হতে সময় নিচ্ছে।</p><button type="button" class="tt-sbtn" onclick="loadTT()">🔄 আবার চেষ্টা করুন</button></div>`;
+    grid.innerHTML=`<div style="grid-column:1/-1;padding:40px 20px;text-align:center"><p style="color:#fb7185;margin-bottom:12px">⚠️ ভিডিও লোড হতে সময় নিচ্ছে।</p><button type="button" class="tt-sbtn" onclick="loadTT()">🔄 আবার চেষ্টা করুন</button></div>`;
     return;
   }
 
   vids.forEach(v=>{
     const card=document.createElement('div');card.className='tt-card';
     card.innerHTML=`
-      <div class="tt-thumb-wrap">
-        <img src="${v.cover||'https://cdn-icons-png.flaticon.com/512/724/724933.png'}" alt="">
-        <div class="play-badge">▶️</div>
-      </div>
-      <div class="tt-cinfo">
+      <img src="${v.cover||'https://cdn-icons-png.flaticon.com/512/724/724933.png'}" alt="">
+      <div class="tt-grad">
         <div class="tt-ctitle">${v.title}</div>
         <div class="tt-cauthor">@${v.author}</div>
       </div>`;
@@ -265,7 +266,7 @@ async function loadTT(){
 }
 
 function playSelectedTT(v){
-  const box=document.getElementById('ttPlayerBox');
+  const mod=document.getElementById('ttPlayerModal');
   const vid=document.getElementById('ttVidPlayer');
   vid.src='/proxy_stream?url='+encodeURIComponent(v.play);
   vid.play().catch(()=>{});
@@ -277,14 +278,13 @@ function playSelectedTT(v){
   if(v.music)btns+=`<a style="background:#d97706" href="/download?type=mp3&url=${encodeURIComponent(v.music)}&title=${t}">🎵 MP3</a>`;
   btns+=`<button type="button" style="background:#334155" onclick="closeTTPlayer()">✕ Close</button>`;
   document.getElementById('ttNowBtns').innerHTML=btns;
-  box.style.display='block';
-  box.scrollIntoView({behavior:'smooth'});
+  mod.style.display='flex';
 }
 
 function closeTTPlayer(){
   const vid=document.getElementById('ttVidPlayer');
   vid.pause();vid.src='';
-  document.getElementById('ttPlayerBox').style.display='none';
+  document.getElementById('ttPlayerModal').style.display='none';
 }
 
 async function adminLogin(){
