@@ -11,7 +11,7 @@ MANIFEST_JSON = """{
   "start_url": "/",
   "display": "standalone",
   "background_color": "#020617",
-  "theme_color": "#0284c7",
+  "theme_color": "#0ea5e9",
   "icons": [
     {
       "src": "https://cdn-icons-png.flaticon.com/512/724/724933.png",
@@ -37,88 +37,146 @@ HTML_CODE = """<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deb Web Downloader</title>
+    <title>Deb Web Downloader | Debjit Biswas</title>
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#0284c7">
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#020617">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Hind Siliguri', 'Poppins', sans-serif;
-            background: radial-gradient(circle at top left, #1e1b4b, #0f172a 55%, #020617);
+            background: #020617;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.18), transparent 45%),
+                radial-gradient(circle at 50% 50%, #0f172a, #020617);
             color: #f8fafc;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 16px;
+            position: relative;
+            overflow-x: hidden;
         }
+
+        /* ব্যাকগ্রাউন্ড প্রিমিয়াম ওয়াটারমার্ক */
+        .bg-watermark {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+            overflow: hidden;
+        }
+        .bg-watermark span {
+            font-family: 'Cinzel', 'Poppins', sans-serif;
+            font-size: clamp(34px, 9vw, 82px);
+            font-weight: 900;
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.032);
+            white-space: nowrap;
+            transform: rotate(-16deg);
+            text-shadow: 0 0 30px rgba(56, 189, 248, 0.06);
+        }
+
         .card {
-            background: rgba(30, 41, 59, 0.85);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 24px;
-            padding: 26px 20px;
+            position: relative;
+            z-index: 1;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-top: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 28px;
+            padding: 30px 22px;
             width: 100%;
             max-width: 480px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+            box-shadow: 
+                0 30px 60px -15px rgba(0, 0, 0, 0.85),
+                0 0 40px rgba(56, 189, 248, 0.08);
             text-align: center;
         }
-        .badge {
-            display: inline-block;
-            background: rgba(56, 189, 248, 0.15);
-            color: #38bdf8;
-            padding: 4px 12px;
-            border-radius: 20px;
+        .prime-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.15), rgba(56, 189, 248, 0.15));
+            color: #fbbf24;
+            padding: 5px 14px;
+            border-radius: 30px;
             font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.5px;
-            margin-bottom: 8px;
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
         }
         h1 {
             font-family: 'Poppins', sans-serif;
-            font-size: 25px;
-            background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+            font-size: 27px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 10%, #38bdf8 50%, #c084fc 90%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 6px;
+            letter-spacing: -0.3px;
         }
         .subtitle {
             color: #94a3b8;
-            font-size: 14px;
+            font-size: 13.5px;
+            margin-bottom: 16px;
+        }
+        .platforms {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
             margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .platforms span {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #e2e8f0;
         }
         .input-group {
             position: relative;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
         input {
             width: 100%;
-            padding: 14px 45px 14px 16px;
-            border-radius: 14px;
-            border: 1.5px solid #334155;
-            background: rgba(15, 23, 42, 0.95);
+            padding: 15px 46px 15px 18px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(71, 85, 105, 0.6);
+            background: rgba(2, 6, 23, 0.85);
             color: #fff;
             font-size: 15px;
             outline: none;
-            transition: 0.3s;
+            transition: all 0.3s ease;
         }
         input:focus {
             border-color: #38bdf8;
-            box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
         }
         .clear-btn {
             position: absolute;
-            right: 12px;
+            right: 13px;
             top: 50%;
             transform: translateY(-50%);
-            background: #334155;
-            color: #cbd5e1;
+            background: rgba(51, 65, 85, 0.9);
+            color: #f8fafc;
             border: none;
-            width: 24px;
-            height: 24px;
+            width: 25px;
+            height: 25px;
             border-radius: 50%;
             font-size: 12px;
             cursor: pointer;
@@ -126,18 +184,24 @@ HTML_CODE = """<!DOCTYPE html>
         }
         .main-btn {
             width: 100%;
-            padding: 14px;
+            padding: 15px;
             border: none;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #0284c7, #6366f1);
+            border-radius: 16px;
+            background: linear-gradient(135deg, #0ea5e9, #6366f1, #8b5cf6);
             color: white;
             font-size: 16px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
-            transition: 0.2s;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+            transition: all 0.25s ease;
+            letter-spacing: 0.3px;
+        }
+        .main-btn:hover {
+            box-shadow: 0 12px 30px rgba(56, 189, 248, 0.5);
+            transform: translateY(-1px);
         }
         .main-btn:active { transform: scale(0.98); }
+
         #loader {
             display: none;
             margin: 22px 0;
@@ -146,55 +210,61 @@ HTML_CODE = """<!DOCTYPE html>
             font-size: 14px;
         }
         .spinner {
-            width: 34px;
-            height: 34px;
-            border: 3px solid rgba(56, 189, 248, 0.2);
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(56, 189, 248, 0.15);
             border-top-color: #38bdf8;
+            border-right-color: #c084fc;
             border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+            animation: spin 0.75s linear infinite;
             margin: 0 auto 10px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+
         #errorMsg {
-            color: #fb7185;
-            background: rgba(251, 113, 133, 0.12);
-            border: 1px solid rgba(251, 113, 133, 0.3);
-            padding: 11px;
-            border-radius: 12px;
-            margin-top: 14px;
-            font-size: 14px;
+            color: #fda4af;
+            background: rgba(244, 63, 94, 0.14);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            padding: 12px;
+            border-radius: 14px;
+            margin-top: 15px;
+            font-size: 13.5px;
             display: none;
         }
         #result {
             display: none;
-            margin-top: 20px;
-            padding-top: 16px;
+            margin-top: 22px;
+            padding-top: 18px;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             text-align: left;
+            animation: fadeIn 0.4s ease;
         }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
         .media-card {
             display: flex;
             gap: 12px;
             align-items: center;
-            background: rgba(15, 23, 42, 0.8);
-            padding: 10px;
-            border-radius: 14px;
-            border: 1px solid #334155;
+            background: rgba(2, 6, 23, 0.75);
+            padding: 11px;
+            border-radius: 16px;
+            border: 1px solid rgba(56, 189, 248, 0.25);
             margin-bottom: 16px;
         }
         .thumb {
-            width: 96px;
-            height: 64px;
+            width: 98px;
+            height: 66px;
             object-fit: cover;
-            border-radius: 10px;
+            border-radius: 11px;
             background: #1e293b;
             flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.1);
         }
         .video-title {
             font-size: 14px;
             font-weight: 600;
-            color: #f1f5f9;
-            line-height: 1.35;
+            color: #f8fafc;
+            line-height: 1.4;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
@@ -202,11 +272,11 @@ HTML_CODE = """<!DOCTYPE html>
         }
         .section-title {
             font-size: 12px;
-            color: #94a3b8;
+            color: #38bdf8;
             font-weight: 700;
             margin-bottom: 10px;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.8px;
         }
         .quality-list {
             display: flex;
@@ -217,17 +287,18 @@ HTML_CODE = """<!DOCTYPE html>
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid #334155;
-            padding: 11px 14px;
-            border-radius: 13px;
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid rgba(71, 85, 105, 0.45);
+            padding: 12px 14px;
+            border-radius: 14px;
             text-decoration: none;
             color: #fff;
-            transition: 0.2s;
+            transition: all 0.2s ease;
         }
         .q-row:hover {
             border-color: #38bdf8;
-            background: rgba(56, 189, 248, 0.1);
+            background: rgba(56, 189, 248, 0.12);
+            transform: translateX(3px);
         }
         .q-row:active { transform: scale(0.98); }
         .q-info {
@@ -237,17 +308,17 @@ HTML_CODE = """<!DOCTYPE html>
         }
         .tag {
             padding: 4px 10px;
-            border-radius: 7px;
+            border-radius: 8px;
             font-size: 12px;
             font-weight: 700;
         }
         .tag-mp4 {
-            background: rgba(16, 185, 129, 0.18);
+            background: rgba(16, 185, 129, 0.16);
             color: #34d399;
             border: 1px solid rgba(16, 185, 129, 0.4);
         }
         .tag-mp3 {
-            background: rgba(245, 158, 11, 0.18);
+            background: rgba(245, 158, 11, 0.16);
             color: #fbbf24;
             border: 1px solid rgba(245, 158, 11, 0.4);
         }
@@ -257,27 +328,49 @@ HTML_CODE = """<!DOCTYPE html>
             font-weight: 600;
         }
         .dl-pill {
-            background: linear-gradient(135deg, #0284c7, #2563eb);
+            background: linear-gradient(135deg, #0ea5e9, #3b82f6);
             color: #fff;
-            padding: 6px 13px;
-            border-radius: 8px;
+            padding: 6px 14px;
+            border-radius: 9px;
             font-size: 12px;
             font-weight: 700;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
         }
         .footer {
-            margin-top: 22px;
+            margin-top: 24px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
             font-size: 12px;
-            color: #64748b;
-            text-align: center;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+        .footer strong {
+            background: linear-gradient(90deg, #38bdf8, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
         }
     </style>
 </head>
 <body>
 
+<div class="bg-watermark">
+    <span>DEBJIT BISWAS</span>
+    <span>DEBJIT BISWAS</span>
+    <span>DEBJIT BISWAS</span>
+</div>
+
 <div class="card">
-    <div class="badge">DIRECT SHARE • HD MP4 & MP3</div>
+    <div class="prime-pill">👑 PRIME EDITION • ULTRA HD</div>
     <h1>⚡ Deb Web Downloader</h1>
-    <p class="subtitle">যেকোনো অ্যাপ থেকে Share করুন বা লিঙ্ক পেস্ট করে কোয়ালিটি বেছে নিন</p>
+    <p class="subtitle">যেকোনো ভিডিও লিঙ্ক শেয়ার বা পেস্ট করে পছন্দের কোয়ালিটি বেছে নিন</p>
+
+    <div class="platforms">
+        <span>TikTok HD</span>
+        <span>YouTube</span>
+        <span>Instagram</span>
+        <span>Facebook</span>
+    </div>
 
     <div class="input-group">
         <input type="text" id="videoUrl" placeholder="এখানে ভিডিও লিঙ্ক পেস্ট করুন..." oninput="toggleClear()">
@@ -287,7 +380,7 @@ HTML_CODE = """<!DOCTYPE html>
 
     <div id="loader">
         <div class="spinner"></div>
-        সব কোয়ালিটি লোড হচ্ছে, একটু অপেক্ষা করুন...
+        সব HD কোয়ালিটি খোঁজা হচ্ছে...
     </div>
 
     <div id="errorMsg"></div>
@@ -301,7 +394,7 @@ HTML_CODE = """<!DOCTYPE html>
         <div id="qualityList" class="quality-list"></div>
     </div>
 
-    <div class="footer">Powered by Debjit Biswas</div>
+    <div class="footer">Designed & Owned by <strong>DEBJIT BISWAS</strong></div>
 </div>
 
 <script>
@@ -417,9 +510,16 @@ def get_formats():
     ydl_opts = {
         'quiet': True,
         'no_warnings': True,
+        'http_headers': {
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+            'Referer': 'https://www.tiktok.com/'
+        },
         'extractor_args': {
             'youtube': {
                 'player_client': ['android', 'ios', 'web']
+            },
+            'tiktok': {
+                'api_hostname': 'api16-normal-c-useast1a.tiktokv.com'
             }
         }
     }
@@ -427,11 +527,12 @@ def get_formats():
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
             formats_list = []
-            seen_heights = set()
+            seen_labels = set()
 
             all_formats = info.get('formats', [])
             all_formats.sort(key=lambda x: x.get('height') or 0, reverse=True)
 
+            # ১. অডিও+ভিডিও যুক্ত MP4 ফরম্যাটগুলো নেওয়া
             for f in all_formats:
                 vcodec = f.get('vcodec', 'none')
                 acodec = f.get('acodec', 'none')
@@ -439,72 +540,51 @@ def get_formats():
                 f_url = f.get('url')
 
                 if vcodec != 'none' and acodec != 'none' and f_url and height:
-                    if height not in seen_heights:
-                        seen_heights.add(height)
+                    if "watermark" in str(f.get('format_note', '')).lower():
+                        continue
+                    label = f"{height}p HD" if height >= 720 else f"{height}p MP4"
+                    if label not in seen_labels:
+                        seen_labels.add(label)
                         filesize = f.get('filesize') or f.get('filesize_approx')
-                        size_str = f"{round(filesize / (1024*1024), 1)} MB" if filesize else "MP4 Video"
+                        size_str = f"{round(filesize / (1024*1024), 1)} MB" if filesize else "With Audio"
                         formats_list.append({
                             'type': 'mp4',
-                            'label': f"{height}p HD" if height >= 720 else f"{height}p",
+                            'label': label,
                             'size': size_str,
                             'url': f_url
                         })
 
+            # ২. হাই কোয়ালিটি (1080p/720p/480p/360p) আলাদা ভিডিও স্ট্রিম থাকলেও লিস্টে দেখানো
+            for f in all_formats:
+                vcodec = f.get('vcodec', 'none')
+                height = f.get('height')
+                f_url = f.get('url')
+                ext = f.get('ext', '')
+
+                if vcodec != 'none' and f_url and height and ext == 'mp4':
+                    label = f"{height}p HD" if height >= 720 else f"{height}p MP4"
+                    if label not in seen_labels and height in [1080, 720, 480, 360]:
+                        seen_labels.add(label)
+                        filesize = f.get('filesize') or f.get('filesize_approx')
+                        size_str = f"{round(filesize / (1024*1024), 1)} MB" if filesize else "HD Video"
+                        formats_list.append({
+                            'type': 'mp4',
+                            'label': label,
+                            'size': size_str,
+                            'url': f_url
+                        })
+
+            # ৩. ডিফল্ট সেরা কোয়ালিটি ব্যাকআপ
             if not formats_list and info.get('url'):
                 formats_list.append({
                     'type': 'mp4',
-                    'label': 'Best Quality MP4',
-                    'size': 'Auto HD',
+                    'label': 'Best Quality HD MP4',
+                    'size': 'Original HD',
                     'url': info.get('url')
                 })
 
+            # ৪. MP3 অডিও অপশন
             audio_added = False
             for f in all_formats:
                 if f.get('vcodec') == 'none' and f.get('acodec') != 'none' and f.get('url'):
-                    filesize = f.get('filesize') or f.get('filesize_approx')
-                    size_str = f"{round(filesize / (1024*1024), 1)} MB" if filesize else "High Quality"
-                    formats_list.append({
-                        'type': 'mp3',
-                        'label': 'MP3 Audio',
-                        'size': size_str,
-                        'url': f.get('url')
-                    })
-                    audio_added = True
-                    break
-
-            if not audio_added and formats_list:
-                formats_list.append({
-                    'type': 'mp3',
-                    'label': 'MP3 Audio',
-                    'size': 'Audio Track',
-                    'url': formats_list[0]['url']
-                })
-
-            return jsonify({
-                'title': info.get('title', 'Deb_Social_Media'),
-                'thumbnail': info.get('thumbnail', ''),
-                'formats': formats_list
-            })
-    except Exception:
-        return jsonify({'error': '⚠️ এই লিঙ্কটির কোয়ালিটি লোড করা যাচ্ছে না। অন্য লিঙ্ক চেষ্টা করুন।'}), 500
-
-@app.route('/download')
-def download():
-    media_url = request.args.get('url')
-    media_type = request.args.get('type', 'mp4')
-    title = request.args.get('title', 'deb_media')
-    safe_title = "".join([c for c in title if c.isalnum() or c in (' ', '-', '_')]).rstrip() or "deb_media"
-    ext = "mp3" if media_type == "mp3" else "mp4"
-    content_type = "audio/mpeg" if media_type == "mp3" else "video/mp4"
-
-    req = requests.get(media_url, stream=True)
-    return Response(
-        req.iter_content(chunk_size=1024*1024),
-        content_type=content_type,
-        headers={'Content-Disposition': f'attachment; filename="{safe_title}.{ext}"'}
-    )
-
-if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5000))
-    app.run(debug=False, host='0.0.0.0', port=port)
-            
+                    filesize = f.get('filesize') or f.get('filesiz
