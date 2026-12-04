@@ -137,7 +137,7 @@ class FileStream:
 MANIFEST_JSON = """{
   "name": "Deb Web Downloader",
   "short_name": "DebDownloader",
-  "start_url": "/",
+  "start_url": "/?popup=1",
   "display": "standalone",
   "background_color": "#020617",
   "theme_color": "#0284c7",
@@ -213,7 +213,7 @@ def tikwm_info(url):
 
 
 def fetch_tiktok_formats(url):
-    d, note = tikwm_info(url)
+    d, _ = tikwm_info(url)
     if d:
         fm = []
         if d.get("hdplay"):
@@ -309,7 +309,6 @@ def get_formats():
             return jsonify(tt_data)
 
     info = None
-    last_msg = ""
     clients = ['android_vr', 'android', 'ios', 'tv_embedded', 'mweb'] if ('youtu' in url) else ['android', 'web']
     for cl in clients:
         if time.time() > deadline - 15:
@@ -326,8 +325,7 @@ def get_formats():
                 info = extracted
                 break
         except Exception as e:
-            last_msg = clean_err(e)
-            print(f"[get_formats yt-dlp {cl}]", type(e).__name__, last_msg[:120], flush=True)
+            print(f"[get_formats yt-dlp {cl}]", type(e).__name__, clean_err(e)[:120], flush=True)
 
     if info:
         fmts = info.get("formats") or []
