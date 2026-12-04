@@ -28,11 +28,45 @@ def manifest():
 def sw():
     return Response("self.addEventListener('fetch', function(e) {});", mimetype='application/javascript')
 
+def resolve_url(url):
+    try:
+        headers = {'User-Agent': 'Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36'}
+        r = requests.head(url, allow_redirects=True, timeout=8, headers=headers)
+        return r.url
+    except Exception:
+        return url
+
+def get_tiktok_data(url):
+    try:
+        res = requests.post("https://www.tikwm.com/api/", data={"url": url, "hd": 1}, timeout=10).json()
+        if res.get("code") == 0 and res.get("data"):
+            d = res["data"]
+            formats = []
+            if d.get("hdplay"):
+                formats.append({'type': 'mp4', 'label': '1080p Full HD (No Watermark)', 'size': 'HD MP4', 'url': d["hdplay"]})
+            if d.get("play"):
+                formats.append({'type': 'mp4', 'label': '720p HD (No Watermark)', 'size': 'Standard MP4', 'url': d["play"]})
+            if d.get("music"):
+                formats.append({'type': 'mp3', 'label': 'MP3 Audio', 'size': 'Original Sound', 'url': d["music"]})
+            if formats:
+                return {'title': d.get("title") or "TikTok_HD_Video", 'thumbnail': d.get("cover", ""), 'formats': formats}
+    except Exception:
+        pass
+    return None
+
 @app.route('/get_formats', methods=['POST'])
 def get_formats():
-    url = (request.json or {}).get('url', '').strip()
-    if not url:
+    raw_url = (request.json or {}).get('url', '').strip()
+    if not raw_url:
         return jsonify({'error': '⚠️ সঠিক লিঙ্ক দিন!'}), 400
+
+    url = resolve_url(raw_url)
+
+    # TikTok লিঙ্ক হলে বিশেষ HD ইঞ্জিন ব্যবহার করা
+    if "tiktok.com" in url or "tiktok.com" in raw_url:
+        tt_data = get_tiktok_data(raw_url)
+        if tt_data:
+            return jsonify(tt_data)
 
     ydl_opts = {
         'quiet': True,
@@ -90,10 +124,10 @@ def download():
     media_url = request.args.get('url')
     ext = "mp3" if request.args.get('type') == "mp3" else "mp4"
     title = "".join([c for c in request.args.get('title', 'debjit_media') if c.isalnum() or c in (' ', '-', '_')]).rstrip() or "debjit_media"
-    headers = {'User-Agent': 'Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36', 'Referer': 'https://www.tiktok.com/'}
+    headers = {'User-Agent': 'Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36'}
     req = requests.get(media_url, headers=headers, stream=True)
     return Response(req.iter_content(chunk_size=1048576), content_type="audio/mpeg" if ext == "mp3" else "video/mp4", headers={'Content-Disposition': f'attachment; filename="{title}.{ext}"'})
 
 if __name__ == '__main__':
     app.run(debug=False, host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
-  
+                      
