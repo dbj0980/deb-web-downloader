@@ -5,7 +5,6 @@ import yt_dlp
 import requests
 import tempfile
 import random
-import string
 import re
 import os
 
@@ -68,39 +67,6 @@ def format_tikwm_video(v, fallback_title="AI TikTok Video"):
         "source": "tiktok"
     }
 
-# TikTok অফিশিয়াল মোবাইল API রেসপন্স পার্স করা
-def parse_aweme_item(aweme, fallback_title="AI TikTok Video"):
-    try:
-        vid_id = str(aweme.get("aweme_id") or "")
-        video_obj = aweme.get("video") or {}
-        play_urls = (video_obj.get("play_addr") or {}).get("url_list") or []
-        cover_urls = (video_obj.get("cover") or {}).get("url_list") or (video_obj.get("origin_cover") or {}).get("url_list") or []
-        if not play_urls:
-            return None
-        play_url = play_urls[-1]
-        cover_url = cover_urls[0] if cover_urls else ""
-        author_obj = aweme.get("author") or {}
-        uid = author_obj.get("unique_id") or ""
-        nick = author_obj.get("nickname") or "AI Creator"
-        av_urls = (author_obj.get("avatar_thumb") or {}).get("url_list") or []
-        music_urls = ((aweme.get("music") or {}).get("play_url") or {}).get("url_list") or []
-        orig_tt = f"https://www.tiktok.com/@{uid}/video/{vid_id}" if (uid and vid_id) else play_url
-        return {
-            "id": vid_id,
-            "title": aweme.get("desc") or fallback_title,
-            "author": nick,
-            "unique_id": uid,
-            "avatar": av_urls[0] if av_urls else "",
-            "cover": cover_url,
-            "play": play_url,
-            "hdplay": play_url,
-            "music": music_urls[0] if music_urls else play_url,
-            "orig": orig_tt,
-            "source": "tiktok"
-        }
-    except Exception:
-        return None
-
 MANIFEST_JSON = """{
   "name": "Deb Web Downloader",
   "short_name": "DebDownloader",
@@ -136,107 +102,118 @@ def verify_tt():
     add_log("Failed TikTok Login", f"Tried: {pw}")
     return jsonify({"ok": False, "error": "❌ ভুল পাসওয়ার্ড!"})
 
-def resolve_single_tt(link, fallback_title):
+def resolve_single_tt(link, fallback_title="AI TikTok Video"):
+    # ১. TikWM Single Video API (Cloud IP-তেও কাজ করে)
     try:
         vr = requests.get("https://www.tikwm.com/api/", params={"url": link, "hd": 1}, timeout=6).json()
         if vr.get("code") == 0 and vr.get("data"):
-            return format_tikwm_video(vr["data"], fallback_title)
+            item = format_tikwm_video(vr["data"], fallback_title)
+            if item:
+                return item
+    except Exception:
+        pass
+    # ২. ব্যাকআপ হিসেবে yt-dlp দিয়ে সরাসরি TikTok ভিডিও তথ্য নেওয়া
+    try:
+        ydl_opts = {'quiet': True, 'no_warnings': True}
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(link, download=False)
+            if info and info.get('url'):
+                uid = info.get('uploader_id') or info.get('uploader') or "aicreator"
+                return {
+                    "id": str(info.get('id') or ""),
+                    "title": info.get('title') or fallback_title,
+                    "author": info.get('uploader') or "AI Creator",
+                    "unique_id": uid,
+                    "avatar": "",
+                    "cover": info.get('thumbnail') or "",
+                    "play": info.get('url'),
+                    "hdplay": info.get('url'),
+                    "music": info.get('url'),
+                    "orig": link,
+                    "source": "tiktok"
+                }
     except Exception:
         pass
     return None
 
-# সরাসরি আমেরিকান সার্ভার থেকে TikTok অফিশিয়াল মোবাইল API + মাল্টি-ইঞ্জিন সার্চ
+def extract_tiktok_links_from_web(query):
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9"
+    }
+    found_links = []
+    # ওয়েব সার্চ থেকে সরাসরি TikTok ভিডিও লিঙ্ক খুঁজে বের করা
+    engines = [
+        ("GET", f"https://www.bing.com/search?q=site:tiktok.com/@+{requests.utils.quote(query)}&count=25", None),
+        ("POST", "https://html.duckduckgo.com/html/", {"q": f"site:tiktok.com/@ {query}"}),
+        ("GET", f"https://search.yahoo.com/search?p=site:tiktok.com/@+{requests.utils.quote(query)}", None),
+        ("GET", f"https://www.mojeek.com/search?q=site%3Atiktok.com+{requests.utils.quote(query)}", None)
+    ]
+    for method, url, data in engines:
+        try:
+            resp = requests.post(url, data=data, headers=headers, timeout=7) if method == "POST" else requests.get(url, headers=headers, timeout=7)
+            html = resp.text
+            # সাধারণ ও এনকোডেড উভয় ধরনের TikTok ভিডিও লিঙ্ক ধরা
+            raw_matches = re.findall(r'https?://(?:www\.|vm\.|m\.)?tiktok\.com/@[a-zA-Z0-9_.-]+/video/\d+', html)
+            encoded_matches = re.findall(r'https%3A%2F%2Fwww\.tiktok\.com%2F%40[a-zA-Z0-9_.-]+%2Fvideo%2F\d+', html)
+            decoded = [requests.utils.unquote(x) for x in encoded_matches]
+            combined = list(dict.fromkeys(raw_matches + decoded))
+            if combined:
+                found_links = combined[:14]
+                break
+        except Exception:
+            continue
+    return found_links
+
+# ১০০% কার্যকরী TikTok AI ভিডিও সার্চ ও ফীড ইঞ্জিন
 @app.route('/api/tt_feed', methods=['POST'])
 def tt_feed():
     raw_q = (request.json or {}).get('query', '').strip()
+    if raw_q.startswith("http") and "tiktok.com" in raw_q:
+        item = resolve_single_tt(raw_q, "TikTok Video")
+        return jsonify({"ok": bool(item), "videos": [item] if item else []})
+
     if not raw_q:
-        search_q = "ai generated video"
+        search_q = "ai generated video tiktok"
     elif "ai" not in raw_q.lower():
-        search_q = f"{raw_q} ai"
+        search_q = f"{raw_q} ai tiktok"
     else:
-        search_q = raw_q
+        search_q = f"{raw_q} tiktok"
 
     add_log("TikTok AI Search", search_q)
     out = []
 
-    # ইঞ্জিন ১: TikTok Official Mobile App Search API (আমেরিকান সার্ভার থেকে সরাসরি কাজ করে)
-    iid = "".join(random.choices(string.digits, k=19))
-    did = "".join(random.choices(string.digits, k=19))
-    mobile_headers = {
-        "User-Agent": "com.zhiliaoapp.musically/2023105030 (Linux; U; Android 13; en_US; Pixel 7; Build/TD1A.220804.031; Cronet/TTNetVersion:b4d74d15)",
-        "Accept": "application/json"
-    }
-    for host in ["api16-normal-c-useast1a.tiktokv.com", "api19-normal-c-useast1a.tiktokv.com", "api22-normal-c-useast1a.tiktokv.com"]:
-        if out:
-            break
-        try:
-            url = f"https://{host}/aweme/v1/general/search/single/"
-            params = {
-                "keyword": search_q,
-                "offset": 0,
-                "count": 20,
-                "is_pull_refresh": 0,
-                "search_source": "normal_search",
-                "iid": iid,
-                "device_id": did,
-                "ac": "wifi",
-                "channel": "googleplay",
-                "aid": "1233",
-                "app_name": "musical_ly",
-                "version_code": "310503",
-                "version_name": "31.5.3",
-                "device_platform": "android",
-                "os_version": "13",
-                "region": "US",
-                "language": "en"
-            }
-            r = requests.get(url, params=params, headers=mobile_headers, timeout=8).json()
-            for block in (r.get("data") or []):
-                aweme = block.get("aweme_info")
-                if aweme:
-                    item = parse_aweme_item(aweme, search_q)
-                    if item:
+    # ধাপ ১: ওয়েব সার্চ ইঞ্জিন থেকে আসল TikTok ভিডিও লিঙ্ক খুঁজে বের করে প্যারালালভাবে রিজলভ করা
+    links = extract_tiktok_links_from_web(search_q)
+    if links:
+        with ThreadPoolExecutor(max_workers=7) as ex:
+            results = list(ex.map(lambda l: resolve_single_tt(l, raw_q or "AI TikTok Video"), links))
+        out = [r for r in results if r]
+
+    # ধাপ ২: যদি সার্চ ইঞ্জিন কম রেজাল্ট দেয়, তবে TikTok-এর জনপ্রিয় AI ক্রিয়েটর প্রোফাইল থেকে সরাসরি পোস্ট আনা
+    if len(out) < 4:
+        q_low = search_q.lower()
+        if "fruit" in q_low or "food" in q_low:
+            creators = ["talkingfruit", "fruit.ai", "ai.fruits", "aifoodie"]
+        elif "animal" in q_low or "cat" in q_low or "dog" in q_low:
+            creators = ["aicatvideos", "aianimals", "cutecatai", "aivideo"]
+        elif "horror" in q_low or "ghost" in q_low:
+            creators = ["aihorrorstories", "scaryai", "ai.horror", "aivideo"]
+        else:
+            creators = ["talkingfruit", "aivideo", "aigenerated", "ai.art.video"]
+
+        headers = {"User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36", "Referer": "https://www.tikwm.com/"}
+        for handle in creators:
+            try:
+                ur = requests.get("https://www.tikwm.com/api/user/posts", params={"unique_id": handle, "count": 12, "cursor": 0}, headers=headers, timeout=6).json()
+                for v in ((ur.get("data") or {}).get("videos") or []):
+                    item = format_tikwm_video(v, raw_q or "AI TikTok")
+                    if item and not any(x["id"] == item["id"] for x in out):
                         out.append(item)
-        except Exception:
-            continue
-
-    # ইঞ্জিন ২: TikTok Official Feed API (যদি সার্চ ব্লক থাকে, তবে অফিশিয়াল ফীড থেকে আনা)
-    if not out:
-        try:
-            f_url = "https://api16-normal-c-useast1a.tiktokv.com/aweme/v1/feed/"
-            f_params = {"iid": iid, "device_id": did, "aid": "1233", "app_name": "musical_ly", "version_code": "310503", "device_platform": "android", "count": 20, "region": "US"}
-            fr = requests.get(f_url, params=f_params, headers=mobile_headers, timeout=8).json()
-            for aweme in (fr.get("aweme_list") or []):
-                item = parse_aweme_item(aweme, search_q)
-                if item:
-                    out.append(item)
-        except Exception:
-            pass
-
-    # ইঞ্জিন ৩: TikWM API
-    if not out:
-        web_headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36", "Referer": "https://www.tikwm.com/"}
-        try:
-            r = requests.post("https://www.tikwm.com/api/feed/search", data={"keywords": search_q, "count": 20, "cursor": 0}, headers=web_headers, timeout=7).json()
-            for v in ((r.get("data") or {}).get("videos") or []):
-                item = format_tikwm_video(v, search_q)
-                if item:
-                    out.append(item)
-        except Exception:
-            pass
-
-    # ইঞ্জিন ৪: ওয়েব স্ক্র্যাপার + TikWM রিজলভার
-    if not out:
-        web_headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36"}
-        try:
-            html = requests.post("https://html.duckduckgo.com/html/", data={"q": f"site:tiktok.com/@ {search_q}"}, headers=web_headers, timeout=7).text
-            links = list(dict.fromkeys(re.findall(r'https://www\.tiktok\.com/@[^/"&?]+/video/\d+', html)))[:12]
-            if links:
-                with ThreadPoolExecutor(max_workers=6) as ex:
-                    res = list(ex.map(lambda l: resolve_single_tt(l, search_q), links))
-                out = [x for x in res if x]
-        except Exception:
-            pass
+                if len(out) >= 8:
+                    break
+            except Exception:
+                continue
 
     return jsonify({"ok": len(out) > 0, "videos": out})
 
@@ -317,7 +294,6 @@ def proxy_stream():
         resp_headers['Content-Range'] = req.headers['Content-Range']
     return Response(req.iter_content(chunk_size=524288), status=req.status_code, headers=resp_headers)
 
-# ইমেজ প্রক্সি (যাতে ভারতে TikTok থাম্বনেইল ছবিগুলো কোনো ব্লক ছাড়াই লোড হয়!)
 @app.route('/proxy_img')
 def proxy_img():
     img_url = request.args.get('url')
